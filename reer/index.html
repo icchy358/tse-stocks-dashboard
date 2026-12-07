@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(18px,3vw,40px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+.wrap{max-width:none;margin:0 auto}
 header.band{padding-bottom:0}
 h1{font-size:clamp(26px,3.4vw,40px);line-height:1.2;margin:0 0 6px}
 .meta{font-size:13px;color:var(--sub);margin:0 0 14px}
@@ -33,10 +33,16 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.2;margin:0 0 6px}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .step{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.04em}
 .slide h2{font-size:clamp(22px,2.6vw,32px);line-height:1.35;margin:0}
-.slide p{margin:0;max-width:62ch;font-size:clamp(16px,1.5vw,18px)}
+.slide p{margin:0;max-width:90ch;font-size:clamp(16px,1.5vw,18px)}
 .big{font-size:clamp(34px,5vw,60px);font-weight:800;line-height:1.1}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
 .box{background:var(--bg);border-radius:10px;padding:14px 16px;border:1px solid var(--rule)}
+.two-line{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub)}
+.two-line i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.split{display:flex;height:26px;border-radius:4px;overflow:hidden;margin:8px 0 4px;font-size:13px;font-weight:700;color:#fff}
+.split span{display:flex;align-items:center;justify-content:center;white-space:nowrap;transition:width .8s ease}
+.box ul{margin:6px 0 0;padding-left:1.2em}
+.box li{margin:3px 0}
 .box h3{margin:0 0 6px;font-size:15px;color:var(--sub);font-weight:700}
 .box .calc{font-size:14px;color:var(--sub);margin-top:6px}
 .burgers{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:34px}
@@ -140,7 +146,7 @@ a{color:var(--pos)}
 <div class="stage" id="stage">
 
 <div class="slide on" data-s="0">
- <div class="step">1 / 6　通貨の「強さ」とは</div>
+ <div class="step">1 / 8　通貨の「強さ」とは</div>
  <h2>通貨が強いとは、<span class="key">同じお金で外国の物をたくさん買える</span>ことです</h2>
  <p>この解説では「1万円で、アメリカのハンバーガーがいくつ買えるか」で考えます。数が多いほど円が強く、少ないほど円が弱い、という見方です。</p>
  <div class="box"><h3>2020年の1万円で買えたアメリカのハンバーガー</h3>
@@ -151,7 +157,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="1">
- <div class="step">2 / 6　為替だけが動いたら</div>
+ <div class="step">2 / 8　為替だけが動いたら</div>
  <h2>円安になると、同じ1万円で替えられるドルが減ります</h2>
  <div class="row">
   <div class="box"><h3>2020年</h3><div class="big num"><span data-v="fx0"></span>円</div><p>で1ドル。1万円は <b class="num" data-v="usd0"></b> ドル</p></div>
@@ -163,7 +169,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="2">
- <div class="step">3 / 6　アメリカの値上がり</div>
+ <div class="step">3 / 8　アメリカの値上がり</div>
  <h2>アメリカでは物の値段も上がりました</h2>
  <div class="row">
   <div class="box"><h3>ハンバーガーの値段（アメリカ）</h3><div class="big num">5.00 → <span data-v="usP"></span>ドル</div><p>アメリカの物価は2020年から <b class="num" data-v="usUp"></b> 上がりました。</p></div>
@@ -173,7 +179,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="3">
- <div class="step">4 / 6　日本の値上がりも入れる</div>
+ <div class="step">4 / 8　日本の値上がりも入れる</div>
  <h2>日本の物も値上がりしたので、「日本の物と比べて」どれだけ買いにくくなったかを見ます</h2>
  <div class="row">
   <div class="box"><h3>同じハンバーガーを日本で買うと</h3><div class="big num"><span data-v="jp0"></span> → <span data-v="jpN"></span>円</div><p>日本の物価は2020年から <b class="num" data-v="jpUp"></b> 上がりました。1万円で <b class="num" data-v="jb"></b> 個買えます。</p><div class="burgers" data-burgers="jb"></div></div>
@@ -183,7 +189,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="4">
- <div class="step">5 / 6　相手はアメリカだけではない</div>
+ <div class="step">5 / 8　相手はアメリカだけではない</div>
  <h2>貿易相手の64か国・地域の「かご」で平均した数が、<span class="key">実質実効為替レート</span>です</h2>
  <p>アメリカ・中国・ユーロ圏など、取引の多い相手ほど重く数えて平均します（BIS の計算）。円は <b class="num" data-v="reer"></b>（2020年＝100）で、アメリカ1か国だけで見た <b class="num" data-v="bil"></b> よりは下がり方が小さめです。</p>
  <div class="mini" id="mini"></div>
@@ -191,12 +197,38 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="5">
- <div class="step">6 / 6　世界で比べると</div>
+ <div class="step">6 / 8　本質：何が安くなったのか</div>
+ <h2>「円が弱い」の正体は、<span class="key">日本の物や給料が、世界から見て安くなった</span>ことです</h2>
+ <p>実質実効為替レートは「為替（名目）」と「物価の差」の2つでできています。分けてみると、いつ何が効いたかが分かります（27か国・地域、1964年から、2020年＝100）。</p>
+ <div class="two-line"><span><i style="background:var(--s1)"></i>実質（為替＋物価の差）</span><span><i style="background:var(--s2)"></i>名目（為替だけ）</span></div>
+ <div class="mini" id="decomp"></div>
+ <div class="row">
+  <div class="box"><h3 data-t="dA_h"></h3><div class="split" data-split="A"></div><p data-t="dA_p"></p></div>
+  <div class="box"><h3 data-t="dB_h"></h3><div class="split" data-split="B"></div><p data-t="dB_p"></p></div>
+ </div>
+ <p data-t="plaza"></p>
+</div>
+
+<div class="slide" data-s="6">
+ <div class="step">7 / 8　だれに効くのか</div>
+ <h2>円が安いと、<span class="key">損をする人と得をする人</span>がいます。「円を持つと危ない」という単純な話ではありません</h2>
+ <div class="row">
+  <div class="box"><h3>高くつく（損をする）</h3><ul><li>輸入品・ガソリンや電気・食料の輸入分を買う人</li><li>海外旅行・海外の物やサービス（アプリの課金など）を円で払う人</li><li>円で給料をもらい、円だけで持っている人の「外国の物を買う力」</li></ul></div>
+  <div class="box"><h3>有利になる（得をする）</h3><ul><li>輸出する会社、海外で稼ぐ会社（円に直すと増える）</li><li>日本に来る旅行客を迎える店・ホテル</li><li>外貨や海外の資産を持っている人</li><li>海外から見ると、日本で作る・雇う・買うのが安い（工場や投資を呼びやすい）</li></ul></div>
+ </div>
+ <div class="row">
+  <div class="box"><h3>影響の大きさは「何を買うか」で決まる</h3><p data-t="howMuch"></p></div>
+  <div class="box"><h3>何が変われば戻るか</h3><ul><li><b>為替の分</b>：日本と外国の金利の差が縮むこと</li><li><b>物価の分</b>：日本の給料と物価が、外国並みに上がっていくこと</li></ul><p style="margin-top:6px;font-size:14px;color:var(--sub)">ただし、割安な通貨が必ず元に戻るとは限りません。円は1995年から約30年かけて下がってきました。</p></div>
+ </div>
+</div>
+
+<div class="slide" data-s="7">
+ <div class="step">8 / 8　世界で比べると</div>
  <h2 data-t="worldHead"></h2>
- <p>国によって「ふだんの水準」が違うので、その国の長期平均と比べた位置で並べます。</p>
+ <p>国によって「ふだんの水準」が違うので、その国の長期平均と比べた位置で並べます。<b>割安</b>とは、外から見ると日本の物・旅行・人の手間が安く買える状態、内から見ると輸入品や海外旅行が高くつく状態です。</p>
  <div class="rank3">
-  <div class="box"><h3>ふだんより弱い通貨</h3><ol data-list="weak"></ol></div>
-  <div class="box"><h3>ふだんより強い通貨</h3><ol data-list="strong"></ol></div>
+  <div class="box"><h3>ふだんより割安な通貨</h3><ol data-list="weak"></ol></div>
+  <div class="box"><h3>ふだんより割高な通貨</h3><ol data-list="strong"></ol></div>
  </div>
  <div><button class="nav-open" id="openWorld" style="font:inherit;font-weight:700;border:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer">世界で比べるグラフを開く</button></div>
 </div>
@@ -226,7 +258,8 @@ a{color:var(--pos)}
   <div><h4>期間の始め＝100</h4><p>上の「期間」で選んだ最初の月を100にし直します。全部の線が同じ点から始まるので、「この期間にどの通貨がどれだけ強く・弱くなったか」が一目で比べられます。</p></div>
  </div>
  <p class="ex" data-t="scaleEx"></p>
- <p class="ex">注意：国どうしの数字の大きさ（例：日本 <span class="num" data-v="reer"></span> とアメリカ <span class="num" data-v="usReer"></span>）を並べても、どちらが割安かは分かりません。100 はどの国も「その国の2020年」でしかないからです。割安・割高は下のランキングの「長期平均との差」で見ます。</p>
+ <p class="ex" data-t="scaleEx2"></p>
+ <p class="ex">注意：国どうしの数字の大きさ（例：日本 <span class="num" data-v="reer"></span> とアメリカ <span class="num" data-v="usReer"></span>）を並べても、どちらが割安かは分かりません。100 はどの国も「その国の2020年」でしかないからです。割安・割高は、目盛りを「2020年＝100」にしたときのランキング（期間平均との差）で見ます。</p>
 </div>
 <div class="ctrl"><label class="lab" for="add">国を足す（6つまで）</label><select id="add"></select></div>
 <div class="chips" id="chips"></div>
@@ -235,10 +268,10 @@ a{color:var(--pos)}
 </div></div>
 
 <div class="band" style="padding-top:0"><div class="wrap">
-<h2 class="sec">ランキング：いまの値は、その国のふだんと比べて高いか低いか</h2>
-<p class="note">「長期平均との差」（その国の過去の平均と比べて、いまどれだけ上か下か）で並べています。見出しを押すと並べ替え、行を押すとグラフに足せます。</p>
+<h2 class="sec" id="rankHead"></h2>
+<p class="note" id="rankNote"></p>
 <div class="scroll"><table id="tbl"><thead><tr>
-<th data-k="rank">順位</th><th data-k="name">国・地域</th><th data-k="last">最新値</th><th data-k="y1">1年の変化</th><th data-k="y5" class="hide-s">5年の変化</th><th data-k="avg">長期平均との差</th><th data-k="peak" class="hide-s">過去最高との差</th>
+<th data-k="rank">順位</th><th data-k="name">国・地域</th><th data-k="last" id="thLast">いまの値</th><th data-k="chg">期間の変化</th><th data-k="y1" class="hide-s">1年の変化</th><th data-k="avg">期間平均との差</th><th data-k="peak" class="hide-s">期間最高との差</th>
 </tr></thead><tbody></tbody></table></div>
 <p class="src" id="src2"></p>
 </div></div>
@@ -258,6 +291,7 @@ let D=null;
 const nm=c=>D.names[c]||c;
 const ym=(b,i)=>{const [y,m]=D.start[b].split('-').map(Number);const t=y*12+m-1+i;return [Math.floor(t/12),t%12+1]};
 const lbl=(b,i)=>{const [y,m]=ym(b,i);return y+'年'+m+'月'};
+const mi=p=>{const [y,m]=p.split('-').map(Number);return y*12+m-1};
 const pl=p=>{const [y,m]=p.split('-').map(Number);return y+'年'+m+'月'};
 const lastIdx=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return i;return -1};
 const pct=(a,b)=>(a/b-1)*100;
@@ -288,6 +322,38 @@ function calc(){
  K.calc0=`2020年の平均は1ドル＝${K.fx0}円。1万円 ÷ ${K.fx0}円 ＝ ${K.usd0}ドル、それを5ドルで割って ${K.b0}個。`;
  K.assume=`たとえの前提（仮定）：2020年にアメリカで5ドル、日本で同じ値段（約${K.jp0}円）のハンバーガーがあるとします。値上がりは、ハンバーガーの実際の値段ではなく、国全体の消費者物価の上がり方で計算しています。数字は BIS の為替（月平均）と消費者物価の ${K.nowLabel} 分です。`;
  K.miniSrc=`線は BIS 実質実効為替レート（64か国・地域、2020年＝100）の日本。最新 ${pl(D.latest.B)}。`;
+ // 本質：実質＝名目（為替）×物価の差。27か国版で2つに分ける
+ const R=D.N.JP,off=mi(D.nom.N.start)-mi(D.start.N),NN=i=>{const v=D.nom.N.JP[i-off];return v==null?null:v};
+ const L=lastIdx(R);let pk=0;R.forEach((v,i)=>{if(v!=null&&v>R[pk])pk=i});
+ const n20=(2020-+D.start.N.slice(0,4))*12-(+D.start.N.slice(5)-1);
+ const av=f=>{let s=0,k=0;for(let i=n20;i<n20+12;i++){const v=f(i);if(v!=null){s+=v;k++}}return s/k};
+ const dec=(r0,n0)=>{const lr=Math.log(R[L]/r0),ln=Math.log(NN(L)/n0);const fx=Math.max(0,Math.min(1,ln/lr));return {real:(R[L]/r0-1)*100,fx,pr:1-fx}};
+ const A=dec(R[pk],NN(pk)),B2=dec(av(i=>R[i]),av(NN));K.dec={A,B:B2};
+ const w=x=>Math.round(x*10);
+ K.dA_h=`${lbl('N',pk)}（いちばん強かった月）から今まで：実質 ${fmt(A.real,0)}`;
+ K.dA_p=`下がった分のうち、為替が約${w(A.fx)}割、物価の差が約${w(A.pr)}割。日本の物価や給料がほとんど上がらなかった間に、外国では上がり続けたことが、為替と同じくらい効いています。`;
+ K.dB_h=`2020年から今まで：実質 ${fmt(B2.real,0)}`;
+ K.dB_p=`下がった分のうち、為替が約${w(B2.fx)}割、物価の差が約${w(B2.pr)}割。日本の金利が低いままの間に、アメリカなどが金利を大きく上げ、円を売ってドルなどを持つ動きが強まった時期です。`;
+ const i85=(1985-+D.start.N.slice(0,4))*12+8,n85=NN(i85),r85=R[i85];
+ K.plaza=(n85!=null&&NN(L)>n85&&R[L]<r85)?`名目（為替だけ）で見ると、いまの円（${f1(NN(L)/10)}）は1985年9月のプラザ合意のころ（${f1(n85/10)}）より強いままです。それでも実質で当時（${f1(r85/10)}）より弱い（${f1(R[L]/10)}）のは、物価の差のためです。`:'';
+ K.howMuch=`国内の物を買う分には、日本の物価の上がり方（2020年から${K.jpUp}）だけが効きます。外国の物を買う分には為替も効き、同じハンバーガーでも1万円で買える数は ${K.b0}個 → ${K.b2}個 になりました。`;
+}
+function drawDecomp(){
+ const box=$('decomp');if(!box||!D||!box.clientWidth)return;
+ const R=D.N.JP.map(x=>x==null?null:x/10),off=mi(D.nom.N.start)-mi(D.start.N),Nm=R.map((_,i)=>{const v=D.nom.N.JP[i-off];return v==null?null:v/10}),n=R.length;
+ const W=box.clientWidth,H=box.clientHeight,L=36,Rm=70,T=10,B=24,all=[...R,...Nm].filter(x=>x!=null);
+ const lo=Math.floor(Math.min(...all)/25)*25,hi=Math.ceil(Math.max(...all)/25)*25;
+ const x=i=>L+(W-L-Rm)*i/(n-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ let g='';for(let t=lo;t<=hi;t+=25)g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)" ${t===100?'stroke-dasharray="4 3" stroke-width="1.5"':''}/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
+ const sy=+D.start.N.slice(0,4);for(let Y=1970;;Y+=10){const i=(Y-sy)*12;if(i>=n)break;g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${Y}</text>`}
+ const path=(a,col)=>{let d='',pen=false;a.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});const li=lastIdx(a);
+  return `<path d="${d}" fill="none" stroke="var(${col})" stroke-width="2.5" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s ease forwards"/><circle cx="${x(li)}" cy="${y(a[li])}" r="4.5" fill="var(${col})" stroke="var(--bg)" stroke-width="2"/>`};
+ g+=path(Nm,'--s2')+path(R,'--s1');
+ const lr=lastIdx(R),ln=lastIdx(Nm),ya=y(R[lr]),yb=y(Nm[ln]),gap=Math.abs(ya-yb)<16?(ya<yb?-8:8):0;
+ g+=`<text x="${x(lr)+8}" y="${ya+4+gap}" style="fill:var(--ink);font-weight:700">${R[lr].toFixed(1)}</text><text x="${x(ln)+8}" y="${yb+4-gap}" style="fill:var(--ink);font-weight:700">${Nm[ln].toFixed(1)}</text>`;
+ let pk=0;R.forEach((v,i)=>{if(v!=null&&v>R[pk])pk=i});
+ g+=`<text x="${x(pk)+8}" y="${y(R[pk])+4}" style="fill:var(--ink)">${lbl('N',pk)} ${R[pk].toFixed(1)}</text>`;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="日本の実質と名目の実効為替レート"><style>@keyframes draw{to{stroke-dashoffset:0}}</style>${g}</svg>`;
 }
 function fillLearn(){
  document.querySelectorAll('[data-v]').forEach(el=>{if(K[el.dataset.v]!=null)el.textContent=K[el.dataset.v]});
@@ -297,15 +363,20 @@ function fillLearn(){
    h+=`<span class="bg"><svg class="ghost"><use href="#burger"/></svg><span class="clip" style="width:${(f*100).toFixed(0)}%"><svg><use href="#burger"/></svg></span></span>`}
   el.innerHTML=h});
  document.querySelectorAll('[data-w]').forEach(el=>el.style.width=Math.min(100,K.n[el.dataset.w])+'%');
+ document.querySelectorAll('[data-split]').forEach(el=>{const d=K.dec[el.dataset.split];
+  el.innerHTML=`<span style="width:${(d.fx*100).toFixed(0)}%;background:var(--s2)">${d.fx>.15?'為替 約'+Math.round(d.fx*10)+'割':''}</span><span style="width:${(d.pr*100).toFixed(0)}%;background:var(--s1)">${d.pr>.15?'物価の差 約'+Math.round(d.pr*10)+'割':''}</span>`});
  const s=stats('B').sort((a,b)=>a.avg-b.avg),n=s.length;
  const li=r=>`<li>${esc(r.name)}　<b class="num">${fmt(r.avg,0)}</b></li>`;
  document.querySelector('[data-list=weak]').innerHTML=s.slice(0,3).map(li).join('');
  document.querySelector('[data-list=strong]').innerHTML=s.slice(-3).reverse().map(li).join('');
  const jr=s.findIndex(r=>r.c==='JP')+1;
- document.querySelector('[data-t=worldHead]').textContent=jr===1?`${n}か国・地域の中で、円は「ふだんと比べていちばん弱い」通貨です`:`${n}か国・地域の中で、円は「ふだんより弱い」順に${jr}番目です`;
+ const jv=Math.abs(Math.round(s[jr-1].avg));
+ document.querySelector('[data-t=worldHead]').textContent=jr===1?`${n}か国・地域の中で、円はふだん（長期平均）より${jv}%安く、いちばん割安な通貨です`:`${n}か国・地域の中で、円はふだん（長期平均）より${jv}%安く、割安な順に${jr}番目です`;
  const ex=$('scaleBox').querySelector('[data-t=scaleEx]');
  const a=D.B.JP,u=D.B.US,L=lastIdx(a),S=L-119;
  if(S>=0)ex.textContent=`例（64か国版、${lbl('B',S)}＝100 にした10年）：日本 ${f1(a[L]/a[S]*100)}、アメリカ ${f1(u[L]/u[S]*100)}。この10年で円は約${Math.round(100-a[L]/a[S]*100)}%弱く、ドルは約${Math.round(u[L]/u[S]*100-100)}%強くなりました。`;
+ const ar=D.B.AR;if(ar){const al=lastIdx(ar),a0=ar.findIndex(v=>v!=null),v1=ar[al]/10,v2=ar[al]/ar[a0]*100;
+  $('scaleBox').querySelector('[data-t=scaleEx2]').textContent=`同じ国でも、基準で見え方が変わります。アルゼンチンは「2020年＝100」では ${f1(v1)}（2020年の${v1>=100?'約'+f1(v1/100)+'倍':'約'+Math.round(v1)+'%'}）ですが、「${lbl('B',a0)}＝100」では ${f1(v2)}（${lbl('B',a0)}の約${Math.round(v2)}%）です。2002年の通貨危機で大きく下がり、2020年前後は特に低かったためです。どちらも正しく、比べている時点が違うだけです。`}
 }
 function drawMini(){
  const box=$('mini');if(!box||!D||!box.clientWidth)return;
@@ -329,7 +400,7 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=
  // 入るたびにハンバーガーを1つずつ出す
  slides[cur].querySelectorAll('.bg').forEach((b,k)=>{b.style.opacity=0;setTimeout(()=>b.style.opacity='',60+k*45)});
  slides[cur].querySelectorAll('[data-w]').forEach(el=>{const w=el.style.width;el.style.width='0';setTimeout(()=>el.style.width=w,80)});
- if(cur===4)drawMini()}
+ if(cur===4)drawMini();if(cur===5)drawDecomp()}
 $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
 $('dots').addEventListener('click',e=>{const i=[...$('dots').children].indexOf(e.target);if(i>=0)go(i)});
 document.addEventListener('keydown',e=>{if($('learn').hidden)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
@@ -338,22 +409,33 @@ $('scaleQ').addEventListener('click',()=>{const h=!$('scaleBox').hidden;$('scale
 
 /* ---------- 世界で比べる ---------- */
 const COLORS=['--s1','--s2','--s3','--s4','--s5','--s6'];
-const st={basket:'B',range:0,base:'bis',sel:['JP','US','CN','XM'],sort:'avg',dir:1};
+const st={basket:'B',range:0,base:'bis',sel:['JP','US','CN','XM'],sort:'rank',dir:1};
 const colorOf=c=>{const i=st.sel.indexOf(c);return i<0?null:getComputedStyle(document.documentElement).getPropertyValue(COLORS[i]).trim()};
-function stats(b){
- return Object.keys(D[b]).map(c=>{
-  const a=D[b][c],li=lastIdx(a),last=a[li]/10;
-  const vals=a.filter(x=>x!=null);const avg=vals.reduce((s,x)=>s+x,0)/vals.length/10;const peak=Math.max(...vals)/10;
-  const y1=a[li-12]!=null?pct(a[li],a[li-12]):null,y5=a[li-60]!=null?pct(a[li],a[li-60]):null;
-  return {c,name:nm(c),last,y1,y5,avg:pct(last,avg),peak:pct(last,peak),li};
- });
+function stats(b,range=0){
+ const keys=Object.keys(D[b]),n=Math.max(...keys.map(c=>D[b][c].length)),i0=range?Math.max(0,n-range*12):0;
+ return keys.map(c=>{
+  const a=D[b][c],li=lastIdx(a);if(li<i0)return null;
+  const w=a.slice(i0,li+1).filter(x=>x!=null);if(!w.length)return null;
+  const first=w[0],avg=w.reduce((s,x)=>s+x,0)/w.length,peak=Math.max(...w);
+  const y1=a[li-12]!=null?pct(a[li],a[li-12]):null;
+  return {c,name:nm(c),last:a[li]/10,base:a[li]/first*100,chg:pct(a[li],first),y1,avg:pct(a[li],avg),peak:pct(a[li],peak),li,i0};
+ }).filter(Boolean);
 }
+const rankKey=()=>st.base==='bis'?'avg':'chg';
 function finding(){
- const s=stats(st.basket).sort((a,b)=>a.avg-b.avg);const n=s.length;const jp=s.findIndex(r=>r.c==='JP');
- const lo=s[0],hi=s[n-1];
- $('finding').innerHTML=jp===0?`${n}か国・地域のうち、ふだん（長期平均）と比べていちばん弱い通貨は<b>日本の円で、長期平均より${Math.abs(Math.round(s[0].avg))}%低い</b>水準です。2番目は${esc(s[1].name)}（${fmt(s[1].avg,0)}）、いちばん強いのは${esc(hi.name)}（${fmt(hi.avg,0)}）です。`:`${n}か国・地域のうち、ふだん（長期平均）よりいちばん弱いのは<b>${esc(lo.name)}（${fmt(lo.avg,0)}）</b>、日本は<b>${jp+1}番目に弱く、長期平均より${Math.abs(Math.round(s[jp].avg))}%低い</b>水準です。いちばん強いのは${esc(hi.name)}（${fmt(hi.avg,0)}）。`;
+ const k=rankKey(),s=stats(st.basket,st.range).sort((a,b)=>a[k]-b[k]),n=s.length,jp=s.findIndex(r=>r.c==='JP'),J=s[jp],lo=s[0],hi=s[n-1];
+ const per=`${lbl(st.basket,s[0].i0)}〜${pl(D.latest[st.basket])}`;
+ if(k==='avg'){
+  $('finding').innerHTML=(jp===0?`${n}か国・地域を「${per}の平均と比べたいまの位置」で並べると、<b>円は平均より${Math.abs(Math.round(J.avg))}%安く、いちばん割安</b>です。`:`${n}か国・地域を「${per}の平均と比べたいまの位置」で並べると、<b>円は平均より${fmt(J.avg,0)}で、割安な順に${jp+1}番目</b>です。いちばん割安は${esc(lo.name)}（${fmt(lo.avg,0)}）。`)+`いちばん割高は${esc(hi.name)}（${fmt(hi.avg,0)}）。割安とは、外から見るとその国の物・旅行・人の手間が安く買え、内から見ると輸入品や海外旅行が高くつく状態です。`;
+  $('rankHead').textContent=`ランキング：いまの値は、${per}の平均と比べて高いか低いか`;
+  $('rankNote').textContent=`「期間平均との差」の小さい順（割安な順）に並べています。期間を変えると、その期間の平均で計算し直します。見出しを押すと並べ替え、行を押すとグラフに足せます。`;
+ }else{
+  $('finding').innerHTML=`${lbl(st.basket,s[0].i0)}を100にすると、<b>円の買う力はいま ${f1(J.base)}（${fmt(J.chg,0)}）で、${n}か国・地域のうち下がった順に${jp+1}番目</b>です。いちばん下がったのは${esc(lo.name)}（${fmt(lo.chg,0)}）、いちばん上がったのは${esc(hi.name)}（${fmt(hi.chg,0)}）。`;
+  $('rankHead').textContent=`ランキング：${lbl(st.basket,s[0].i0)}と比べて、買う力が下がった順`;
+  $('rankNote').textContent=`「期間の変化」（期間の始めと比べて、いまどれだけ上か下か）の小さい順に並べています。見出しを押すと並べ替え、行を押すとグラフに足せます。`;
+ }
  $('src').textContent=`出典：BIS 実効為替レート（実質、${n}か国・地域、月次、2020年＝100）。最新は ${pl(D.latest[st.basket])}、${D.fetched} に BIS から自動取得。`;
- $('src2').textContent=`長期平均は ${st.basket==='B'?'1994年1月':'1964年1月'}から最新月までの平均。1年・5年の変化は最新値と12か月前・60か月前との比較。`;
+ $('src2').textContent=`期間平均・期間最高・期間の変化は ${per} の値から計算（その国のデータが始まった月が遅いときは、その月から）。1年の変化は最新値と12か月前との比較。`;
 }
 function chips(){
  $('chips').innerHTML=st.sel.map((c,i)=>`<span class="chip"><i style="background:var(${COLORS[i]})"></i>${esc(nm(c))}<button data-c="${esc(c)}" aria-label="${esc(nm(c))}を外す">×</button></span>`).join('');
@@ -365,7 +447,7 @@ const fig=$('fig'),tip=$('tip');let geo=null;
 function draw(){
  if(!D||$('world').hidden)return;
  const b=st.basket,W=fig.clientWidth,H=fig.clientHeight,small=W<560;if(!W)return;
- const L=44,R=small?12:110,T=16,B=30;
+ const L=44,R=small?12:Math.min(280,24+14*Math.max(...st.sel.map(c=>nm(c).length+5))),T=16,B=30;
  const n=Math.max(...st.sel.map(c=>D[b][c]?D[b][c].length:0),1);
  const i0=st.range?Math.max(0,n-st.range*12):0;
  const ser=st.sel.filter(c=>D[b][c]).map(c=>({c,v:D[b][c].map((x,i)=>i<i0||x==null?null:x/10)}));
@@ -400,26 +482,29 @@ function hover(ev){
 }
 fig.addEventListener('pointermove',hover);fig.addEventListener('pointerleave',()=>{tip.style.display='none';const xh=fig.querySelector('#xh');if(xh)xh.style.display='none'});
 function table(){
- const s=stats(st.basket);
- const byAvg=[...s].sort((a,b)=>a.avg-b.avg);byAvg.forEach((r,i)=>r.rank=i+1);
+ const s=stats(st.basket,st.range),rk=rankKey();
+ [...s].sort((a,b)=>a[rk]-b[rk]).forEach((r,i)=>r.rank=i+1);
  const k=st.sort,d=st.dir;
- s.sort((a,b)=>k==='name'?a.name.localeCompare(b.name,'ja')*d:((a[k]??-1e9)-(b[k]??-1e9))*d);
- const mx=Math.max(...s.map(r=>Math.abs(r.avg)));
- $('tbl').querySelector('tbody').innerHTML=s.map(r=>{const col=colorOf(r.c);const w=Math.abs(r.avg)/mx*50;
-  return `<tr data-c="${esc(r.c)}" class="${st.sel.includes(r.c)?'sel':''} ${r.c==='JP'?'jp':''}"><td>${r.rank}</td><td><span class="dot" style="background:${col||'transparent'}"></span>${esc(r.name)}</td><td>${r.last.toFixed(1)}</td><td class="${r.y1<0?'neg':''}">${fmt(r.y1)}</td><td class="hide-s ${r.y5<0?'neg':''}">${fmt(r.y5)}</td><td class="${r.avg<0?'neg':''}">${fmt(r.avg)}<span class="bar"><span style="${r.avg<0?`right:50%;width:${w}%;background:var(--neg)`:`left:50%;width:${w}%;background:var(--pos)`}"></span></span></td><td class="hide-s">${fmt(r.peak)}</td></tr>`}).join('');
+ const kk=k==='last'&&st.base!=='bis'?'base':k;s.sort((a,b)=>k==='name'?a.name.localeCompare(b.name,'ja')*d:((a[kk]??-1e9)-(b[kk]??-1e9))*d);
+ const bk=rk,mx=Math.max(...s.map(r=>Math.abs(r[bk])));
+ $('thLast').textContent=st.base==='bis'?'いまの値（2020年＝100）':'いまの値（期間の始め＝100）';
+ $('tbl').querySelector('tbody').innerHTML=s.map(r=>{const col=colorOf(r.c),v=r[bk],w=Math.abs(v)/mx*50,lv=st.base==='bis'?r.last:r.base;
+  return `<tr data-c="${esc(r.c)}" class="${st.sel.includes(r.c)?'sel':''} ${r.c==='JP'?'jp':''}"><td>${r.rank}</td><td><span class="dot" style="background:${col||'transparent'}"></span>${esc(r.name)}</td><td>${lv.toFixed(1)}</td><td class="${r.chg<0?'neg':''}">${fmt(r.chg)}${bk==='chg'?bar(v,w):''}</td><td class="hide-s ${r.y1<0?'neg':''}">${fmt(r.y1)}</td><td class="${r.avg<0?'neg':''}">${fmt(r.avg)}${bk==='avg'?bar(v,w):''}</td><td class="hide-s">${fmt(r.peak)}</td></tr>`}).join('');
  $('tbl').querySelectorAll('th').forEach(th=>{th.removeAttribute('aria-sort');if(th.dataset.k===k)th.setAttribute('aria-sort',d>0?'ascending':'descending')});
 }
+const bar=(v,w)=>`<span class="bar"><span style="${v<0?`right:50%;width:${w}%;background:var(--neg)`:`left:50%;width:${w}%;background:var(--pos)`}"></span></span>`;
 function render(){chips();finding();draw();table()}
 function seg(id,key,conv){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=conv(b.dataset.v);$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
- if(key==='basket'){st.sel=st.sel.filter(c=>D[st.basket][c]);if(!st.sel.length)st.sel=['JP','US']}render()})}
+ if(key==='basket'){st.sel=st.sel.filter(c=>D[st.basket][c]);if(!st.sel.length)st.sel=['JP','US']}
+ if(key==='base'){st.sort='rank';st.dir=1}render()})}
 seg('basket','basket',v=>v);seg('range','range',Number);seg('base','base',v=>v);
 $('add').addEventListener('change',e=>{const c=e.target.value;if(c&&st.sel.length<6){st.sel.push(c);render()}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;st.sel=st.sel.filter(c=>c!==b.dataset.c);render()});
 $('tbl').querySelector('tbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const c=tr.dataset.c;
  if(st.sel.includes(c))st.sel=st.sel.filter(x=>x!==c);else if(st.sel.length<6)st.sel.push(c);render()});
 $('tbl').querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;
- if(st.sort===k)st.dir*=-1;else{st.sort=k;st.dir=(k==='name'||k==='rank'||k==='avg'||k==='peak')?1:-1}table()});
-new ResizeObserver(()=>{draw();if(cur===4)drawMini()}).observe(document.body);
+ if(st.sort===k)st.dir*=-1;else{st.sort=k;st.dir=(k==='name'||k==='rank'||k==='avg'||k==='peak'||k==='chg')?1:-1}table()});
+new ResizeObserver(()=>{draw();if(cur===4)drawMini();if(cur===5)drawDecomp()}).observe(document.body);
 
 function start(j){D=j;
  $('meta').innerHTML=`データ：BIS（国際決済銀行）　最新月 <b>${pl(D.latest.B)}</b>　自動取得 <b>${esc(D.fetched)}</b>（毎週金曜に取り直し）`;
