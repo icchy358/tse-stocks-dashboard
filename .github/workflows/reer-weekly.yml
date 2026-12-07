@@ -1,0 +1,39 @@
+# 世界の実質実効為替レート（reer/）のデータを BIS から毎週取り直す
+name: reer-weekly
+
+on:
+  schedule:
+    # 毎週金曜 01:30 UTC（日本時間 10:30）。BIS はふつう木曜に更新する
+    - cron: "30 1 * * 5"
+  workflow_dispatch:
+  push:
+    paths:
+      - "reer/fetch_bis.py"
+      - ".github/workflows/reer-weekly.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reer-weekly
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: BIS から取り直す
+        run: python3 reer/fetch_bis.py
+      - name: 変わっていれば保存する
+        run: |
+          if git diff --quiet -- reer/data.json; then
+            echo "データに変化なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reer/data.json
+          git commit -m "reer: BIS データを自動更新 $(date -u +%Y-%m-%d)"
+          git push origin HEAD:${GITHUB_REF_NAME}
