@@ -8,6 +8,7 @@
 取得する系列（どれも BIS の公開統計）:
   WS_EER     M.R.B.*  実質実効為替レート 64か国・地域（1994年〜、2020年=100）
   WS_EER     M.R.N.*  実質実効為替レート 27か国・地域（1964年〜、2020年=100）
+  WS_EER     M.N.B+N.JP  日本の名目実効為替レート（物価差を入れない、比べるため）
   WS_XRU     M.JP.JPY.A  円の対ドル相場（月平均、1ドル=何円）
   WS_LONG_CPI M.JP+US.628 日本とアメリカの消費者物価指数（2010年=100）
 """
@@ -97,6 +98,12 @@ def main():
         st, en, arr = to_array(series(rows, "REF_AREA"), 10)
         eer[b], start[b], latest[b] = arr, st, en
 
+    # 日本の名目（為替だけ）。実質との差が「物価の差」の分
+    nom = {}
+    for b in ("B", "N"):
+        st_, en_, arr_ = to_array(series(get_csv(f"WS_EER/M.N.{b}.JP"), "REF_AREA"), 10)
+        nom[b] = {"start": st_, "JP": arr_["JP"]}
+
     fx = series(get_csv("WS_XRU/M.JP.JPY.A", SMALL_START), "REF_AREA")["JP"]
     cpi = series(get_csv("WS_LONG_CPI/M.JP+US.628", SMALL_START), "REF_AREA")
 
@@ -141,6 +148,7 @@ def main():
         "N": eer["N"],
         "names": names,
         "cur": meta["cur"],
+        "nom": nom,
         "fx": {"start": SMALL_START, "JP": small(fx)},
         "cpi": {"start": SMALL_START, "JP": small(cpi["JP"]), "US": small(cpi["US"])},
     }
