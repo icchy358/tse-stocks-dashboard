@@ -22,3 +22,8 @@ GitHub の Actions 画面の「reer-weekly」→「Run workflow」で、いつ�
 | WS_EER M.R.N.* | 実質実効為替レート 27か国・地域（1964年〜、2020年=100） |
 | WS_XRU M.JP.JPY.A | 円の対ドル相場（月平均） |
 | WS_LONG_CPI M.JP+US.628 | 日本とアメリカの消費者物価指数 |
+| WS_LONG_CPI M.JP+US+DE.628 | 日米独の消費者物価（1990年から年平均、原因の説明用） |
+
+原因の説明（動く解説の「なぜ安くなったのか」）には、FRED から OECD の統計も取る：製造業の時給 `LCEAMN01{JP,US,DE}A661N`、単位労働コスト `ULQBBU01{JP,US,DE}A661S`、日本の15〜64歳人口 `LFWA64TTJPA647N`。FRED が取れない週は前回の値を残す。
+
+非正規の割合（厚生労働省）と会社のもうけ（財務省 法人企業統計）は年1回の統計なので、`index.html` の `FACTS` を手で更新する。
