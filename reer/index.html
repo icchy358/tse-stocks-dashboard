@@ -41,6 +41,28 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.2;margin:0 0 6px}
 .two-line i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
 .split{display:flex;height:26px;border-radius:4px;overflow:hidden;margin:8px 0 4px;font-size:13px;font-weight:700;color:#fff}
 .split span{display:flex;align-items:center;justify-content:center;white-space:nowrap;transition:width .8s ease}
+.loop{display:flex;flex-direction:column}
+.loop svg{width:100%;height:auto;display:block;margin:auto 0}
+.loop-list{display:none;margin:6px 0 0;padding-left:1.4em;font-size:15px}
+.loop-list li{margin:4px 0}
+.loop-cap{font-size:14px!important;color:var(--sub);margin-top:8px!important}
+@media(max-width:600px){.loop svg{display:none}.loop-list{display:block}}
+.loop text{font-family:"Noto Sans JP",sans-serif}
+.loop .nd{fill:var(--soft);stroke:var(--rule)}
+.loop .t1{font-size:17px;font-weight:700;fill:var(--ink)}
+.loop .t2{font-size:13px;fill:var(--sub)}
+.loop .ar{fill:none;stroke:var(--neg);stroke-width:3;stroke-dasharray:8 6;animation:flow 1.2s linear infinite}
+.loop .ah{fill:var(--neg)}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.cgrp{margin:0 0 12px}
+.cgrp h4{margin:0 0 4px;font-size:14px;color:var(--sub);font-weight:700}
+.crow{display:grid;grid-template-columns:4.5em 1fr 4.8em;align-items:center;gap:8px;font-size:14px;margin:3px 0}
+.ctrack{position:relative;height:16px;background:var(--soft);border-radius:3px}
+.cb{position:absolute;top:0;bottom:0;border-radius:3px;transition:width .8s ease}
+.czero{position:absolute;top:-3px;bottom:-3px;border-left:1px solid var(--sub)}
+.cval{font-family:Manrope,"Noto Sans JP",sans-serif;font-weight:700;text-align:right}
+.facts{margin:10px 0 0;padding-left:1.2em;font-size:14px}
+.facts li{margin:4px 0}
 .box ul{margin:6px 0 0;padding-left:1.2em}
 .box li{margin:3px 0}
 .box h3{margin:0 0 6px;font-size:15px;color:var(--sub);font-weight:700}
@@ -146,7 +168,7 @@ a{color:var(--pos)}
 <div class="stage" id="stage">
 
 <div class="slide on" data-s="0">
- <div class="step">1 / 8　通貨の「強さ」とは</div>
+ <div class="step">1 / 9　通貨の「強さ」とは</div>
  <h2>通貨が強いとは、<span class="key">同じお金で外国の物をたくさん買える</span>ことです</h2>
  <p>この解説では「1万円で、アメリカのハンバーガーがいくつ買えるか」で考えます。数が多いほど円が強く、少ないほど円が弱い、という見方です。</p>
  <div class="box"><h3>2020年の1万円で買えたアメリカのハンバーガー</h3>
@@ -157,7 +179,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="1">
- <div class="step">2 / 8　為替だけが動いたら</div>
+ <div class="step">2 / 9　為替だけが動いたら</div>
  <h2>円安になると、同じ1万円で替えられるドルが減ります</h2>
  <div class="row">
   <div class="box"><h3>2020年</h3><div class="big num"><span data-v="fx0"></span>円</div><p>で1ドル。1万円は <b class="num" data-v="usd0"></b> ドル</p></div>
@@ -169,7 +191,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="2">
- <div class="step">3 / 8　アメリカの値上がり</div>
+ <div class="step">3 / 9　アメリカの値上がり</div>
  <h2>アメリカでは物の値段も上がりました</h2>
  <div class="row">
   <div class="box"><h3>ハンバーガーの値段（アメリカ）</h3><div class="big num">5.00 → <span data-v="usP"></span>ドル</div><p>アメリカの物価は2020年から <b class="num" data-v="usUp"></b> 上がりました。</p></div>
@@ -179,7 +201,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="3">
- <div class="step">4 / 8　日本の値上がりも入れる</div>
+ <div class="step">4 / 9　日本の値上がりも入れる</div>
  <h2>日本の物も値上がりしたので、「日本の物と比べて」どれだけ買いにくくなったかを見ます</h2>
  <div class="row">
   <div class="box"><h3>同じハンバーガーを日本で買うと</h3><div class="big num"><span data-v="jp0"></span> → <span data-v="jpN"></span>円</div><p>日本の物価は2020年から <b class="num" data-v="jpUp"></b> 上がりました。1万円で <b class="num" data-v="jb"></b> 個買えます。</p><div class="burgers" data-burgers="jb"></div></div>
@@ -189,7 +211,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="4">
- <div class="step">5 / 8　相手はアメリカだけではない</div>
+ <div class="step">5 / 9　相手はアメリカだけではない</div>
  <h2>貿易相手の64か国・地域の「かご」で平均した数が、<span class="key">実質実効為替レート</span>です</h2>
  <p>アメリカ・中国・ユーロ圏など、取引の多い相手ほど重く数えて平均します（BIS の計算）。円は <b class="num" data-v="reer"></b>（2020年＝100）で、アメリカ1か国だけで見た <b class="num" data-v="bil"></b> よりは下がり方が小さめです。</p>
  <div class="mini" id="mini"></div>
@@ -197,7 +219,7 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="5">
- <div class="step">6 / 8　本質：何が安くなったのか</div>
+ <div class="step">6 / 9　本質：何が安くなったのか</div>
  <h2>「円が弱い」の正体は、<span class="key">日本の物や給料が、世界から見て安くなった</span>ことです</h2>
  <p>実質実効為替レートは「為替（名目）」と「物価の差」の2つでできています。分けてみると、いつ何が効いたかが分かります（27か国・地域、1964年から、2020年＝100）。</p>
  <div class="two-line"><span><i style="background:var(--s1)"></i>実質（為替＋物価の差）</span><span><i style="background:var(--s2)"></i>名目（為替だけ）</span></div>
@@ -210,7 +232,33 @@ a{color:var(--pos)}
 </div>
 
 <div class="slide" data-s="6">
- <div class="step">7 / 8　だれに効くのか</div>
+ <div class="step">7 / 9　なぜ安くなったのか</div>
+ <h2>きっかけは1997年ごろの金融危機。そこから<span class="key">「給料を上げない → 値上げできない」の繰り返し</span>に入りました</h2>
+ <div class="row">
+  <div class="box loop"><h3>日本で回り続けた繰り返し（解釈）</h3>
+   <svg viewBox="0 0 640 390" role="img" aria-label="給料が上がらない、客は値上げを嫌う、会社は値段を据え置く、人件費を削る、の繰り返し">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+    <path class="ar" d="M428 52Q530 52 532 150" marker-end="url(#ah)"/>
+    <path class="ar" d="M532 238Q530 338 428 338" marker-end="url(#ah)"/>
+    <path class="ar" d="M212 338Q110 338 108 240" marker-end="url(#ah)"/>
+    <path class="ar" d="M108 150Q110 52 212 52" marker-end="url(#ah)"/>
+    <rect class="nd" x="215" y="18" width="210" height="68" rx="10"/><text x="320" y="47" text-anchor="middle" class="t1">給料が上がらない</text><text x="320" y="70" text-anchor="middle" class="t2">会社は雇用を守る代わりに</text>
+    <rect class="nd" x="425" y="160" width="210" height="68" rx="10"/><text x="530" y="189" text-anchor="middle" class="t1">客は値上げを嫌う</text><text x="530" y="212" text-anchor="middle" class="t2">使えるお金が増えない</text>
+    <rect class="nd" x="215" y="304" width="210" height="68" rx="10"/><text x="320" y="333" text-anchor="middle" class="t1">値段を据え置く</text><text x="320" y="356" text-anchor="middle" class="t2">客を取られないように</text>
+    <rect class="nd" x="5" y="160" width="210" height="68" rx="10"/><text x="110" y="189" text-anchor="middle" class="t1">人件費を削る</text><text x="110" y="212" text-anchor="middle" class="t2">新しく雇う人は非正規に</text>
+    <text x="320" y="186" text-anchor="middle" class="t2">きっかけ</text><text x="320" y="208" text-anchor="middle" class="t1" style="font-size:15px">1997年ごろの金融危機</text>
+   </svg>
+   <ol class="loop-list"><li><b>給料が上がらない</b>（会社は雇用を守る代わりに）</li><li><b>客は値上げを嫌う</b>（使えるお金が増えない）</li><li><b>値段を据え置く</b>（客を取られないように）</li><li><b>人件費を削る</b>（新しく雇う人は非正規に）→ 1. に戻る</li></ol>
+   <p class="loop-cap">外国では、給料も値段も毎年少しずつ上がり続けました。</p>
+  </div>
+  <div class="box"><h3>データで確かめたこと</h3><div id="cgrps"></div><ul class="facts" id="cfacts"></ul></div>
+ </div>
+ <p data-t="cNow"></p>
+ <p class="assume">図の矢印（つながり）は、よく言われる説明にもとづく解釈で、データで直接は確かめていません。棒の数字は OECD（FRED 経由）と BIS の統計を毎週取り直して計算します。非正規の割合と会社のもうけは年1回の統計で、手で更新します（最終確認 2026年12月7日）。</p>
+</div>
+
+<div class="slide" data-s="7">
+ <div class="step">8 / 9　だれに効くのか</div>
  <h2>円が安いと、<span class="key">損をする人と得をする人</span>がいます。「円を持つと危ない」という単純な話ではありません</h2>
  <div class="row">
   <div class="box"><h3>高くつく（損をする）</h3><ul><li>輸入品・ガソリンや電気・食料の輸入分を買う人</li><li>海外旅行・海外の物やサービス（アプリの課金など）を円で払う人</li><li>円で給料をもらい、円だけで持っている人の「外国の物を買う力」</li></ul></div>
@@ -222,8 +270,8 @@ a{color:var(--pos)}
  </div>
 </div>
 
-<div class="slide" data-s="7">
- <div class="step">8 / 8　世界で比べると</div>
+<div class="slide" data-s="8">
+ <div class="step">9 / 9　世界で比べると</div>
  <h2 data-t="worldHead"></h2>
  <p>国によって「ふだんの水準」が違うので、その国の長期平均と比べた位置で並べます。<b>割安</b>とは、外から見ると日本の物・旅行・人の手間が安く買える状態、内から見ると輸入品や海外旅行が高くつく状態です。</p>
  <div class="rank3">
@@ -355,7 +403,32 @@ function drawDecomp(){
  g+=`<text x="${x(pk)+8}" y="${y(R[pk])+4}" style="fill:var(--ink)">${lbl('N',pk)} ${R[pk].toFixed(1)}</text>`;
  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="日本の実質と名目の実効為替レート"><style>@keyframes draw{to{stroke-dashoffset:0}}</style>${g}</svg>`;
 }
+
+/* ---------- 原因（年次データ） ---------- */
+const FACTS=[
+ '非正規で働く人の割合：1994年 20.3% → 2004年 31.4% → 2024年 36.8%（厚生労働省、もとは総務省 労働力調査）',
+ '会社のもうけ：経常利益は2012年度 48.5兆円 → 2024年度 114.7兆円。会社が生み出した価値のうち人件費の割合は 72.3% → 64.2% に下がり、ため込んだ利益は 637兆円（財務省 法人企業統計、金融・保険を除く）'];
+function fillCauses(){
+ const C=D.causes,box=$('cgrps');if(!box)return;
+ if(!C||!C.wage||!C.cpi){box.textContent='データを準備中です。';return}
+ const y0=C.start,at=(a,y)=>a&&a[y-y0]!=null?a[y-y0]:null,lastY=a=>{if(!a)return null;for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return y0+i;return null};
+ const cs=['JP','US','DE'],cn={JP:'日本',US:'アメリカ',DE:'ドイツ'},col={JP:'--s1',US:'--s2',DE:'--s3'};
+ const common=o=>Math.min(...cs.map(c=>lastY(o[c])??-1));
+ const grp=(title,o,from)=>{const to=common(o||{});if(!o||to<=from)return '';
+  const v=cs.map(c=>pct(at(o[c],to),at(o[c],from)));if(v.some(x=>!isFinite(x)))return '';
+  const lo=Math.min(0,...v),hi=Math.max(0,...v),rg=hi-lo||1,z=-lo/rg*100;
+  return `<div class="cgrp"><h4>${title}（${from}年→${to}年）</h4>`+cs.map((c,i)=>{const w=Math.abs(v[i])/rg*100;
+   const pos=v[i]<0?`right:${(100-z).toFixed(1)}%`:`left:${z.toFixed(1)}%`;
+   return `<div class="crow"><span>${cn[c]}</span><span class="ctrack"><span class="cb" data-cw="${w.toFixed(1)}%" style="${pos};width:${w.toFixed(1)}%;background:var(${col[c]})"></span>${lo<0?`<span class="czero" style="left:${z.toFixed(1)}%"></span>`:''}</span><span class="cval${v[i]<0?' neg':''}">${fmt(v[i],0)}</span></div>`}).join('')+'</div>'};
+ box.innerHTML=grp('製造業の時給の伸び',C.wage,1997)+grp('消費者物価の伸び',C.cpi,1997)+grp('物を1つ作るのにかかる人件費の変化',C.ulc,1995);
+ const f=[...FACTS];const wp=C.wap&&C.wap.JP;
+ if(wp){let pk=0;wp.forEach((v,i)=>{if(v!=null&&(wp[pk]==null||v>wp[pk]))pk=i});const ly=lastY(wp),lv=at(wp,ly),man=x=>Math.round(x/1e4).toLocaleString('ja-JP');
+  f.push(`働く世代（15〜64歳）：${y0+pk}年の約${man(wp[pk])}万人がいちばん多く、${ly}年は約${man(lv)}万人（${fmt(pct(lv,wp[pk]),0)}）。国内で売れる量が伸びにくくなりました`)}
+ $('cfacts').innerHTML=f.map(t=>`<li>${esc(t)}</li>`).join('');
+ const yW=lastY(C.wage.JP);if(yW>2020)K.cNow=`いま：日本の製造業の時給は2020年→${yW}年で ${fmt(pct(at(C.wage.JP,yW),at(C.wage.JP,2020)),0)} と、上がり始めています。この繰り返しが止まるかどうかが、円の実質の強さが戻るかの分かれ目です。`;
+}
 function fillLearn(){
+ fillCauses();
  document.querySelectorAll('[data-v]').forEach(el=>{if(K[el.dataset.v]!=null)el.textContent=K[el.dataset.v]});
  document.querySelectorAll('[data-t]').forEach(el=>{if(K[el.dataset.t]!=null)el.textContent=K[el.dataset.t]});
  document.querySelectorAll('[data-burgers]').forEach(el=>{const n=K.n[el.dataset.burgers],full=Math.ceil(K.n.b0);let h='';
@@ -400,6 +473,7 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=
  // 入るたびにハンバーガーを1つずつ出す
  slides[cur].querySelectorAll('.bg').forEach((b,k)=>{b.style.opacity=0;setTimeout(()=>b.style.opacity='',60+k*45)});
  slides[cur].querySelectorAll('[data-w]').forEach(el=>{const w=el.style.width;el.style.width='0';setTimeout(()=>el.style.width=w,80)});
+ slides[cur].querySelectorAll('.cb').forEach(el=>{el.style.width='0';setTimeout(()=>el.style.width=el.dataset.cw,80)});
  if(cur===4)drawMini();if(cur===5)drawDecomp()}
 $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
 $('dots').addEventListener('click',e=>{const i=[...$('dots').children].indexOf(e.target);if(i>=0)go(i)});
