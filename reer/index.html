@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世界の通貨の買う力</title>
+<meta name="description" content="BIS の実質実効為替レートを毎週自動で取り直し、世界の通貨の「買う力」を比べるページと、ハンバーガーで分かる動く解説">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14181c;--sub:#5d6873;--rule:#dfe3e7;--soft:#f4f6f8;--hi:#ffd84a;--neg:#d64545;--pos:#257de0;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--bun:#d9962f;--meat:#6b3a1f;--leaf:#3fa34d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,40px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.2;margin:0 0 6px}
+.meta{font-size:13px;color:var(--sub);margin:0 0 14px}
+.meta b{color:var(--ink)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.tabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);font:inherit;font-weight:700;font-size:16px;padding:10px 14px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.view[hidden]{display:none}
+.num{font-family:Manrope,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+
+/* ---------- 動く解説 ---------- */
+.stage{position:relative;background:var(--soft);border-radius:12px;padding:clamp(18px,3vw,36px);min-height:clamp(460px,52vw,560px);display:flex;flex-direction:column}
+.slide{display:none;flex:1;flex-direction:column;gap:14px;animation:fade .45s ease}
+.slide.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.04em}
+.slide h2{font-size:clamp(22px,2.6vw,32px);line-height:1.35;margin:0}
+.slide p{margin:0;max-width:62ch;font-size:clamp(16px,1.5vw,18px)}
+.big{font-size:clamp(34px,5vw,60px);font-weight:800;line-height:1.1}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.box{background:var(--bg);border-radius:10px;padding:14px 16px;border:1px solid var(--rule)}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--sub);font-weight:700}
+.box .calc{font-size:14px;color:var(--sub);margin-top:6px}
+.burgers{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:34px}
+.bg{width:30px;height:30px;position:relative;transition:opacity .5s ease,filter .5s ease}
+.bg svg{width:30px;height:30px;display:block}
+.bg.gone{opacity:.15;filter:grayscale(1)}
+.bg .clip{position:absolute;inset:0;overflow:hidden}
+.bg .ghost{opacity:.15;filter:grayscale(1)}
+.arrow{font-size:28px;color:var(--sub);text-align:center}
+.key{background:var(--hi);color:#14181c;padding:2px 8px;border-radius:4px;font-weight:700}
+.assume{font-size:13px;color:var(--sub);border-left:3px solid var(--rule);padding-left:10px;margin-top:auto}
+.nav{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.nav button{font:inherit;font-weight:700;font-size:15px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+.nav button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--rule)}
+.dots button[aria-current=true]{background:var(--ink)}
+.mini{position:relative;height:clamp(200px,24vw,260px)}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.rank3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.rank3 ol{margin:6px 0 0;padding-left:1.4em}
+.rank3 li{margin:2px 0}
+.bar2{height:14px;border-radius:3px;background:var(--rule);position:relative;overflow:hidden;margin-top:6px}
+.bar2 span{position:absolute;left:0;top:0;bottom:0;background:var(--s1);transition:width .8s ease}
+
+/* ---------- 世界で比べる ---------- */
+.lead{color:var(--sub);margin:0 0 6px;max-width:75ch}
+.finding{margin:10px 0 18px;font-size:17px}
+.finding b{background:var(--hi);color:#14181c;padding:0 5px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab{font-size:13px;color:var(--sub);margin-right:6px}
+.qbtn{border:1px solid var(--rule);background:var(--bg);color:var(--sub);border-radius:50%;width:26px;height:26px;font-weight:700;cursor:pointer;margin-left:4px}
+select{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:20px;padding:5px 6px 5px 12px;font-size:14px;background:var(--bg);color:var(--ink)}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip button{border:0;background:var(--soft);color:var(--sub);border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1}
+.fig{position:relative;height:clamp(320px,44vw,480px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Noto Sans JP",sans-serif;fill:var(--sub)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:2}
+.tip .r{display:flex;align-items:center;gap:6px}
+.tip i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.tip b{font-family:Manrope,sans-serif;margin-left:auto;padding-left:12px}
+.src{font-size:13px;color:var(--sub);margin-top:6px}
+h2.sec{font-size:22px;margin:0 0 6px;line-height:1.35}
+.note{font-size:14px;color:var(--sub);margin:0 0 12px;max-width:80ch}
+.scale{background:var(--soft);border-radius:10px;padding:16px 18px;margin:14px 0 4px}
+.scale h3{margin:0 0 8px;font-size:17px}
+.scale .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.scale .two div{background:var(--bg);border-radius:8px;padding:12px 14px}
+.scale h4{margin:0 0 4px;font-size:15px}
+.scale p{margin:0;font-size:15px}
+.scale .ex{margin-top:10px;font-size:15px}
+.scroll{overflow-x:auto;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:700;font-size:13px;color:var(--sub);cursor:pointer;user-select:none;vertical-align:bottom}
+th[aria-sort]{color:var(--ink)}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:7.5em}
+td{font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+tr.sel td:nth-child(2){font-weight:700}
+tr.jp{background:color-mix(in srgb,var(--hi) 22%,transparent)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle;border:1px solid var(--rule)}
+.bar{position:relative;width:110px;height:14px;display:inline-block;vertical-align:middle;margin-left:8px}
+.bar::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid var(--sub)}
+.bar span{position:absolute;top:2px;height:10px;border-radius:2px}
+.neg{color:var(--neg)}
+.explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px}
+.card{background:var(--soft);border-radius:8px;padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:0;font-size:15px}
+a{color:var(--pos)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.bar{display:none}th:nth-child(2),td:nth-child(2){min-width:5.5em}.hide-s{display:none}.dots{margin-left:0;width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="burger" viewBox="0 0 32 32">
+<path d="M4 14c0-6 5-10 12-10s12 4 12 10z" fill="var(--bun)"/><circle cx="11" cy="9" r=".9" fill="#fff8e0"/><circle cx="17" cy="7.5" r=".9" fill="#fff8e0"/><circle cx="22" cy="10" r=".9" fill="#fff8e0"/>
+<path d="M3 15.5h26l-3 2.5-3-2-3 2-3-2-3 2-3-2-3 2-3-2z" fill="var(--leaf)"/>
+<rect x="3.5" y="18" width="25" height="4.5" rx="2.2" fill="var(--meat)"/>
+<path d="M4 24h24v1.5c0 2-2 3.5-4 3.5H8c-2 0-4-1.5-4-3.5z" fill="var(--bun)"/></symbol></svg>
+
+<header class="band"><div class="wrap">
+<h1>世界の通貨の「買う力」</h1>
+<p class="meta" id="meta">データを読み込んでいます…</p>
+<div class="tabs" role="tablist">
+ <button role="tab" data-view="learn" aria-selected="true">動く解説（ハンバーガーで考える）</button>
+ <button role="tab" data-view="world" aria-selected="false">世界で比べる（グラフとランキング）</button>
+</div>
+</div></header>
+
+<!-- ================= 動く解説 ================= -->
+<section class="view band" id="learn"><div class="wrap">
+<div class="stage" id="stage">
+
+<div class="slide on" data-s="0">
+ <div class="step">1 / 6　通貨の「強さ」とは</div>
+ <h2>通貨が強いとは、<span class="key">同じお金で外国の物をたくさん買える</span>ことです</h2>
+ <p>この解説では「1万円で、アメリカのハンバーガーがいくつ買えるか」で考えます。数が多いほど円が強く、少ないほど円が弱い、という見方です。</p>
+ <div class="box"><h3>2020年の1万円で買えたアメリカのハンバーガー</h3>
+  <div class="big num"><span data-v="b0"></span>個</div>
+  <div class="burgers" data-burgers="b0"></div>
+  <div class="calc" data-t="calc0"></div></div>
+ <p class="assume" data-t="assume"></p>
+</div>
+
+<div class="slide" data-s="1">
+ <div class="step">2 / 6　為替だけが動いたら</div>
+ <h2>円安になると、同じ1万円で替えられるドルが減ります</h2>
+ <div class="row">
+  <div class="box"><h3>2020年</h3><div class="big num"><span data-v="fx0"></span>円</div><p>で1ドル。1万円は <b class="num" data-v="usd0"></b> ドル</p></div>
+  <div class="box"><h3 data-t="nowLabel"></h3><div class="big num"><span data-v="fxN"></span>円</div><p>で1ドル。1万円は <b class="num" data-v="usdN"></b> ドル</p></div>
+ </div>
+ <div class="box"><h3>値段が5ドルのままなら、買える数は</h3>
+  <div class="big num"><span data-v="b0"></span>個 → <span data-v="b1"></span>個</div>
+  <div class="burgers" data-burgers="b1"></div></div>
+</div>
+
+<div class="slide" data-s="2">
+ <div class="step">3 / 6　アメリカの値上がり</div>
+ <h2>アメリカでは物の値段も上がりました</h2>
+ <div class="row">
+  <div class="box"><h3>ハンバーガーの値段（アメリカ）</h3><div class="big num">5.00 → <span data-v="usP"></span>ドル</div><p>アメリカの物価は2020年から <b class="num" data-v="usUp"></b> 上がりました。</p></div>
+  <div class="box"><h3>1万円で買える数</h3><div class="big num"><span data-v="b1"></span>個 → <span data-v="b2"></span>個</div><div class="burgers" data-burgers="b2"></div></div>
+ </div>
+ <p>円安と値上がりが重なり、2020年の <b class="num" data-v="b0"></b> 個から <b class="num" data-v="b2"></b> 個まで減りました。</p>
+</div>
+
+<div class="slide" data-s="3">
+ <div class="step">4 / 6　日本の値上がりも入れる</div>
+ <h2>日本の物も値上がりしたので、「日本の物と比べて」どれだけ買いにくくなったかを見ます</h2>
+ <div class="row">
+  <div class="box"><h3>同じハンバーガーを日本で買うと</h3><div class="big num"><span data-v="jp0"></span> → <span data-v="jpN"></span>円</div><p>日本の物価は2020年から <b class="num" data-v="jpUp"></b> 上がりました。1万円で <b class="num" data-v="jb"></b> 個買えます。</p><div class="burgers" data-burgers="jb"></div></div>
+  <div class="box"><h3>アメリカの物を買う力（2020年＝100）</h3><div class="big num"><span data-v="bil"></span></div><p>日本の物と比べたとき、アメリカの物を買う力は2020年の <b data-v="bilPct"></b> です。これが「物価の差まで入れた」為替の見方（実質為替レート）です。</p>
+   <div class="bar2"><span data-w="bil"></span></div></div>
+ </div>
+</div>
+
+<div class="slide" data-s="4">
+ <div class="step">5 / 6　相手はアメリカだけではない</div>
+ <h2>貿易相手の64か国・地域の「かご」で平均した数が、<span class="key">実質実効為替レート</span>です</h2>
+ <p>アメリカ・中国・ユーロ圏など、取引の多い相手ほど重く数えて平均します（BIS の計算）。円は <b class="num" data-v="reer"></b>（2020年＝100）で、アメリカ1か国だけで見た <b class="num" data-v="bil"></b> よりは下がり方が小さめです。</p>
+ <div class="mini" id="mini"></div>
+ <p class="assume" data-t="miniSrc"></p>
+</div>
+
+<div class="slide" data-s="5">
+ <div class="step">6 / 6　世界で比べると</div>
+ <h2 data-t="worldHead"></h2>
+ <p>国によって「ふだんの水準」が違うので、その国の長期平均と比べた位置で並べます。</p>
+ <div class="rank3">
+  <div class="box"><h3>ふだんより弱い通貨</h3><ol data-list="weak"></ol></div>
+  <div class="box"><h3>ふだんより強い通貨</h3><ol data-list="strong"></ol></div>
+ </div>
+ <div><button class="nav-open" id="openWorld" style="font:inherit;font-weight:700;border:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer">世界で比べるグラフを開く</button></div>
+</div>
+
+</div>
+<div class="nav">
+ <button id="prev">← 前へ</button>
+ <button id="next" class="primary">次へ →</button>
+ <div class="dots" id="dots"></div>
+</div>
+</div></section>
+
+<!-- ================= 世界で比べる ================= -->
+<section class="view" id="world" hidden>
+<div class="band"><div class="wrap">
+<p class="lead">国際決済銀行（BIS）が出している実質実効為替レートです。貿易相手の通貨すべてに対する強さを、物価の差まで入れて1つの数にしたもので、どの国も「2020年の平均＝100」です。大きいほど、その国の通貨で海外の物を多く買えます。</p>
+<p class="finding" id="finding"></p>
+<div class="ctrl">
+ <span><span class="lab">国の数</span><span class="seg" id="basket"><button data-v="B" aria-pressed="true">64か国・地域（1994年〜）</button><button data-v="N" aria-pressed="false">27か国・地域（1964年〜）</button></span></span>
+ <span><span class="lab">期間</span><span class="seg" id="range"><button data-v="0" aria-pressed="true">全期間</button><button data-v="20" aria-pressed="false">20年</button><button data-v="10" aria-pressed="false">10年</button><button data-v="5" aria-pressed="false">5年</button></span></span>
+ <span><span class="lab">目盛り</span><span class="seg" id="base"><button data-v="bis" aria-pressed="true">2020年＝100</button><button data-v="start" aria-pressed="false">期間の始め＝100</button></span><button class="qbtn" id="scaleQ" aria-label="目盛りの読み方" aria-expanded="false">?</button></span>
+</div>
+<div class="scale" id="scaleBox" hidden>
+ <h3>目盛りの2つの見方：どの時点を「100」にするか</h3>
+ <div class="two">
+  <div><h4>2020年＝100</h4><p>BIS の決まった基準です。どの国も「その国の2020年の平均」を100にしています。日本が <b class="num" data-v="reer"></b> なら、円で海外の物を買う力が2020年の約 <b class="num" data-v="reerPct"></b> という意味です。</p></div>
+  <div><h4>期間の始め＝100</h4><p>上の「期間」で選んだ最初の月を100にし直します。全部の線が同じ点から始まるので、「この期間にどの通貨がどれだけ強く・弱くなったか」が一目で比べられます。</p></div>
+ </div>
+ <p class="ex" data-t="scaleEx"></p>
+ <p class="ex">注意：国どうしの数字の大きさ（例：日本 <span class="num" data-v="reer"></span> とアメリカ <span class="num" data-v="usReer"></span>）を並べても、どちらが割安かは分かりません。100 はどの国も「その国の2020年」でしかないからです。割安・割高は下のランキングの「長期平均との差」で見ます。</p>
+</div>
+<div class="ctrl"><label class="lab" for="add">国を足す（6つまで）</label><select id="add"></select></div>
+<div class="chips" id="chips"></div>
+<div class="fig" id="fig"><div class="tip" id="tip"></div></div>
+<p class="src" id="src"></p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+<h2 class="sec">ランキング：いまの値は、その国のふだんと比べて高いか低いか</h2>
+<p class="note">「長期平均との差」（その国の過去の平均と比べて、いまどれだけ上か下か）で並べています。見出しを押すと並べ替え、行を押すとグラフに足せます。</p>
+<div class="scroll"><table id="tbl"><thead><tr>
+<th data-k="rank">順位</th><th data-k="name">国・地域</th><th data-k="last">最新値</th><th data-k="y1">1年の変化</th><th data-k="y5" class="hide-s">5年の変化</th><th data-k="avg">長期平均との差</th><th data-k="peak" class="hide-s">過去最高との差</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="src" id="src2"></p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap explain">
+<div class="card"><h3>64か国と27か国の違い</h3><p>64か国・地域は新興国まで含む広い計算で、1994年から。27か国・地域は主な国だけの計算で、1964年からと長く見られます。同じ国でも値は少し違います。</p></div>
+<div class="card"><h3>数字はどう最新になるか</h3><p>BIS は毎週（ふつう木曜）データを更新します。このページは毎週金曜の朝に BIS の公開 API から自動で取り直し、変わったときだけ書き換えます。</p></div>
+<div class="card"><h3>一次資料</h3><p><a href="https://data.bis.org/topics/EER">BIS Data Portal の実効為替レート</a>で同じ数字を確かめられます。円の対ドル相場は BIS の為替統計、物価は BIS の消費者物価統計です。</p></div>
+</div></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null;
+const nm=c=>D.names[c]||c;
+const ym=(b,i)=>{const [y,m]=D.start[b].split('-').map(Number);const t=y*12+m-1+i;return [Math.floor(t/12),t%12+1]};
+const lbl=(b,i)=>{const [y,m]=ym(b,i);return y+'年'+m+'月'};
+const pl=p=>{const [y,m]=p.split('-').map(Number);return y+'年'+m+'月'};
+const lastIdx=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return i;return -1};
+const pct=(a,b)=>(a/b-1)*100;
+const fmt=(x,d=1)=>x==null||!isFinite(x)?'–':(x>0?'+':'')+x.toFixed(d)+'%';
+const f1=x=>x.toFixed(1),f0=x=>Math.round(x).toLocaleString('ja-JP');
+
+/* ---------- タブ（JS で直接切り替え） ---------- */
+function showView(v){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!==v);if(v==='world')requestAnimationFrame(draw)}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)showView(b.dataset.view)});
+
+/* ---------- 解説の数字（データから毎回計算） ---------- */
+const K={};
+function calc(){
+ const fx=D.fx.JP,J=D.cpi.JP,U=D.cpi.US,s=D.fx.start;
+ const [sy,sm]=s.split('-').map(Number);const i20=(2020-sy)*12-(sm-1);
+ const avg=a=>{const v=a.slice(i20,i20+12).filter(x=>x!=null);return v.reduce((p,x)=>p+x,0)/v.length};
+ // 3つそろう最新月（どれかが欠けていれば前の月へ）
+ let M=Math.min(fx.length,J.length,U.length)-1;while(M>0&&(fx[M]==null||J[M]==null||U[M]==null))M--;
+ const t=sy*12+sm-1+M;K.nowLabel=Math.floor(t/12)+'年'+(t%12+1)+'月';
+ const fx0=avg(fx),fxN=fx[M],u0=avg(U),uN=U[M],j0=avg(J),jN=J[M];
+ K.fx0=f1(fx0);K.fxN=f1(fxN);K.usd0=f1(10000/fx0);K.usdN=f1(10000/fxN);
+ const b0=10000/fx0/5,b1=10000/fxN/5,usP=5*uN/u0,b2=10000/fxN/usP,jp0=5*fx0,jpN=jp0*jN/j0,jb=10000/jpN,bil=b2/jb*100;
+ Object.assign(K,{b0:f1(b0),b1:f1(b1),b2:f1(b2),usP:usP.toFixed(2),usUp:fmt(pct(uN,u0),0),jp0:f0(jp0),jpN:f0(jpN),jpUp:fmt(pct(jN,j0),0),jb:f1(jb),bil:f1(bil),bilPct:'約'+Math.round(bil)+'%'});
+ K.n={b0,b1,b2,jb,bil};
+ const jp=D.B.JP,li=lastIdx(jp);K.reer=f1(jp[li]/10);K.reerPct=Math.round(jp[li]/10)+'%';
+ const us=D.B.US;K.usReer=f1(us[lastIdx(us)]/10);
+ K.calc0=`2020年の平均は1ドル＝${K.fx0}円。1万円 ÷ ${K.fx0}円 ＝ ${K.usd0}ドル、それを5ドルで割って ${K.b0}個。`;
+ K.assume=`たとえの前提（仮定）：2020年にアメリカで5ドル、日本で同じ値段（約${K.jp0}円）のハンバーガーがあるとします。値上がりは、ハンバーガーの実際の値段ではなく、国全体の消費者物価の上がり方で計算しています。数字は BIS の為替（月平均）と消費者物価の ${K.nowLabel} 分です。`;
+ K.miniSrc=`線は BIS 実質実効為替レート（64か国・地域、2020年＝100）の日本。最新 ${pl(D.latest.B)}。`;
+}
+function fillLearn(){
+ document.querySelectorAll('[data-v]').forEach(el=>{if(K[el.dataset.v]!=null)el.textContent=K[el.dataset.v]});
+ document.querySelectorAll('[data-t]').forEach(el=>{if(K[el.dataset.t]!=null)el.textContent=K[el.dataset.t]});
+ document.querySelectorAll('[data-burgers]').forEach(el=>{const n=K.n[el.dataset.burgers],full=Math.ceil(K.n.b0);let h='';
+  for(let i=0;i<full;i++){const f=Math.max(0,Math.min(1,n-i));
+   h+=`<span class="bg"><svg class="ghost"><use href="#burger"/></svg><span class="clip" style="width:${(f*100).toFixed(0)}%"><svg><use href="#burger"/></svg></span></span>`}
+  el.innerHTML=h});
+ document.querySelectorAll('[data-w]').forEach(el=>el.style.width=Math.min(100,K.n[el.dataset.w])+'%');
+ const s=stats('B').sort((a,b)=>a.avg-b.avg),n=s.length;
+ const li=r=>`<li>${esc(r.name)}　<b class="num">${fmt(r.avg,0)}</b></li>`;
+ document.querySelector('[data-list=weak]').innerHTML=s.slice(0,3).map(li).join('');
+ document.querySelector('[data-list=strong]').innerHTML=s.slice(-3).reverse().map(li).join('');
+ const jr=s.findIndex(r=>r.c==='JP')+1;
+ document.querySelector('[data-t=worldHead]').textContent=jr===1?`${n}か国・地域の中で、円は「ふだんと比べていちばん弱い」通貨です`:`${n}か国・地域の中で、円は「ふだんより弱い」順に${jr}番目です`;
+ const ex=$('scaleBox').querySelector('[data-t=scaleEx]');
+ const a=D.B.JP,u=D.B.US,L=lastIdx(a),S=L-119;
+ if(S>=0)ex.textContent=`例（64か国版、${lbl('B',S)}＝100 にした10年）：日本 ${f1(a[L]/a[S]*100)}、アメリカ ${f1(u[L]/u[S]*100)}。この10年で円は約${Math.round(100-a[L]/a[S]*100)}%弱く、ドルは約${Math.round(u[L]/u[S]*100-100)}%強くなりました。`;
+}
+function drawMini(){
+ const box=$('mini');if(!box||!D||!box.clientWidth)return;
+ const W=box.clientWidth,H=box.clientHeight,L=36,R=60,T=10,B=24,a=D.B.JP.map(x=>x==null?null:x/10),n=a.length;
+ const lo=50,hi=Math.ceil(Math.max(...a.filter(x=>x!=null))/20)*20;
+ const x=i=>L+(W-L-R)*i/(n-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ let g='';for(let t=lo;t<=hi;t+=25)g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)" ${t===100?'stroke-dasharray="4 3" stroke-width="1.5"':''}/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
+ const [sy]=D.start.B.split('-').map(Number);for(let Y=2000;;Y+=10){const i=(Y-sy)*12;if(i>=n)break;g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${Y}</text>`}
+ let d='';a.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)});
+ const li=lastIdx(a);
+ g+=`<path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2.5" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s ease forwards"/><circle cx="${x(li)}" cy="${y(a[li])}" r="5" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/><text x="${x(li)+8}" y="${y(a[li])+4}" style="fill:var(--ink);font-weight:700">${a[li].toFixed(1)}</text>`;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="日本の実質実効為替レートの推移"><style>@keyframes draw{to{stroke-dashoffset:0}}</style>${g}</svg>`;
+}
+
+/* ---------- スライドの操作 ---------- */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+$('dots').innerHTML=slides.map((_,i)=>`<button aria-label="${i+1}枚目へ"></button>`).join('');
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+ $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+ [...$('dots').children].forEach((d,k)=>d.setAttribute('aria-current',k===cur));
+ // 入るたびにハンバーガーを1つずつ出す
+ slides[cur].querySelectorAll('.bg').forEach((b,k)=>{b.style.opacity=0;setTimeout(()=>b.style.opacity='',60+k*45)});
+ slides[cur].querySelectorAll('[data-w]').forEach(el=>{const w=el.style.width;el.style.width='0';setTimeout(()=>el.style.width=w,80)});
+ if(cur===4)drawMini()}
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+$('dots').addEventListener('click',e=>{const i=[...$('dots').children].indexOf(e.target);if(i>=0)go(i)});
+document.addEventListener('keydown',e=>{if($('learn').hidden)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+$('openWorld').addEventListener('click',()=>showView('world'));
+$('scaleQ').addEventListener('click',()=>{const h=!$('scaleBox').hidden;$('scaleBox').hidden=h;$('scaleQ').setAttribute('aria-expanded',!h)});
+
+/* ---------- 世界で比べる ---------- */
+const COLORS=['--s1','--s2','--s3','--s4','--s5','--s6'];
+const st={basket:'B',range:0,base:'bis',sel:['JP','US','CN','XM'],sort:'avg',dir:1};
+const colorOf=c=>{const i=st.sel.indexOf(c);return i<0?null:getComputedStyle(document.documentElement).getPropertyValue(COLORS[i]).trim()};
+function stats(b){
+ return Object.keys(D[b]).map(c=>{
+  const a=D[b][c],li=lastIdx(a),last=a[li]/10;
+  const vals=a.filter(x=>x!=null);const avg=vals.reduce((s,x)=>s+x,0)/vals.length/10;const peak=Math.max(...vals)/10;
+  const y1=a[li-12]!=null?pct(a[li],a[li-12]):null,y5=a[li-60]!=null?pct(a[li],a[li-60]):null;
+  return {c,name:nm(c),last,y1,y5,avg:pct(last,avg),peak:pct(last,peak),li};
+ });
+}
+function finding(){
+ const s=stats(st.basket).sort((a,b)=>a.avg-b.avg);const n=s.length;const jp=s.findIndex(r=>r.c==='JP');
+ const lo=s[0],hi=s[n-1];
+ $('finding').innerHTML=jp===0?`${n}か国・地域のうち、ふだん（長期平均）と比べていちばん弱い通貨は<b>日本の円で、長期平均より${Math.abs(Math.round(s[0].avg))}%低い</b>水準です。2番目は${esc(s[1].name)}（${fmt(s[1].avg,0)}）、いちばん強いのは${esc(hi.name)}（${fmt(hi.avg,0)}）です。`:`${n}か国・地域のうち、ふだん（長期平均）よりいちばん弱いのは<b>${esc(lo.name)}（${fmt(lo.avg,0)}）</b>、日本は<b>${jp+1}番目に弱く、長期平均より${Math.abs(Math.round(s[jp].avg))}%低い</b>水準です。いちばん強いのは${esc(hi.name)}（${fmt(hi.avg,0)}）。`;
+ $('src').textContent=`出典：BIS 実効為替レート（実質、${n}か国・地域、月次、2020年＝100）。最新は ${pl(D.latest[st.basket])}、${D.fetched} に BIS から自動取得。`;
+ $('src2').textContent=`長期平均は ${st.basket==='B'?'1994年1月':'1964年1月'}から最新月までの平均。1年・5年の変化は最新値と12か月前・60か月前との比較。`;
+}
+function chips(){
+ $('chips').innerHTML=st.sel.map((c,i)=>`<span class="chip"><i style="background:var(${COLORS[i]})"></i>${esc(nm(c))}<button data-c="${esc(c)}" aria-label="${esc(nm(c))}を外す">×</button></span>`).join('');
+ const opts=Object.keys(D[st.basket]).filter(c=>!st.sel.includes(c)).sort((a,b)=>nm(a).localeCompare(nm(b),'ja'));
+ $('add').innerHTML=`<option value="">${st.sel.length>=6?'6つ選び済み（外すと足せます）':'国・地域を選ぶ'}</option>`+opts.map(c=>`<option value="${esc(c)}">${esc(nm(c))}</option>`).join('');
+ $('add').disabled=st.sel.length>=6;
+}
+const fig=$('fig'),tip=$('tip');let geo=null;
+function draw(){
+ if(!D||$('world').hidden)return;
+ const b=st.basket,W=fig.clientWidth,H=fig.clientHeight,small=W<560;if(!W)return;
+ const L=44,R=small?12:110,T=16,B=30;
+ const n=Math.max(...st.sel.map(c=>D[b][c]?D[b][c].length:0),1);
+ const i0=st.range?Math.max(0,n-st.range*12):0;
+ const ser=st.sel.filter(c=>D[b][c]).map(c=>({c,v:D[b][c].map((x,i)=>i<i0||x==null?null:x/10)}));
+ if(st.base==='start')ser.forEach(s=>{const f=s.v.find(x=>x!=null);s.v=s.v.map(x=>x==null?null:x/f*100)});
+ let lo=Infinity,hi=-Infinity;ser.forEach(s=>s.v.forEach(x=>{if(x!=null){lo=Math.min(lo,x);hi=Math.max(hi,x)}}));
+ if(!isFinite(lo)){lo=50;hi=150}
+ const pad=(hi-lo)*.06;lo=Math.min(lo-pad,100);hi=Math.max(hi+pad,100);
+ const span=hi-lo,step=span>300?100:span>120?50:span>50?20:span>20?10:5;
+ const x=i=>L+(W-L-R)*(i-i0)/Math.max(1,n-1-i0),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ let g='';
+ for(let t=Math.ceil(lo/step)*step;t<=hi;t+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)" ${t===100?'stroke-width="1.5" stroke-dasharray="4 3"':''}/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`}
+ const yrs=(n-i0)/12,ys=yrs>40?10:yrs>16?5:yrs>8?2:1,ysx=small&&yrs>8?ys*2:ys;
+ const [y0]=ym(b,i0);for(let Y=Math.ceil(y0/ysx)*ysx;;Y+=ysx){const [sy,sm]=D.start[b].split('-').map(Number);const i=(Y-sy)*12-(sm-1);if(i>=n)break;if(i<i0)continue;g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${Y}</text>`}
+ const ends=[];
+ ser.forEach(s=>{let d='',pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});
+  const col=`var(${COLORS[st.sel.indexOf(s.c)]})`;g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+  const li=lastIdx(s.v);if(li>=0){g+=`<circle cx="${x(li)}" cy="${y(s.v[li])}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`;ends.push({y:y(s.v[li]),t:nm(s.c)+' '+s.v[li].toFixed(1),x:x(li)})}});
+ if(!small){ends.sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<16)ends[k].y=ends[k-1].y+16;
+  ends.forEach(e=>g+=`<text x="${e.x+8}" y="${e.y+4}" style="fill:var(--ink)">${esc(e.t)}</text>`)}
+ g+=`<line id="xh" y1="${T}" y2="${H-B}" stroke="var(--sub)" stroke-width="1" style="display:none"/>`;
+ fig.querySelector('svg')?.remove();
+ fig.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="選んだ国の実質実効為替レートの推移">${g}</svg>`);
+ geo={x,i0,n,L,R,W,ser,b};
+}
+function hover(ev){
+ if(!geo)return;const r=fig.getBoundingClientRect(),px=ev.clientX-r.left;
+ const {i0,n,L,R,W,ser,b}=geo;let i=Math.round(i0+(px-L)/(W-L-R)*(n-1-i0));i=Math.max(i0,Math.min(n-1,i));
+ const xh=fig.querySelector('#xh');xh.setAttribute('x1',geo.x(i));xh.setAttribute('x2',geo.x(i));xh.style.display='';
+ const rows=ser.map(s=>({s,v:s.v[i]})).filter(o=>o.v!=null).sort((a,b)=>b.v-a.v);
+ tip.innerHTML=`<div style="margin-bottom:4px;color:var(--sub)">${lbl(b,i)}</div>`+rows.map(o=>`<div class="r"><i style="background:var(${COLORS[st.sel.indexOf(o.s.c)]})"></i>${esc(nm(o.s.c))}<b>${o.v.toFixed(1)}</b></div>`).join('');
+ tip.style.display='block';const tw=tip.offsetWidth;let lx=geo.x(i)+12;if(lx+tw>r.width)lx=geo.x(i)-tw-12;tip.style.left=Math.max(0,lx)+'px';tip.style.top='10px';
+}
+fig.addEventListener('pointermove',hover);fig.addEventListener('pointerleave',()=>{tip.style.display='none';const xh=fig.querySelector('#xh');if(xh)xh.style.display='none'});
+function table(){
+ const s=stats(st.basket);
+ const byAvg=[...s].sort((a,b)=>a.avg-b.avg);byAvg.forEach((r,i)=>r.rank=i+1);
+ const k=st.sort,d=st.dir;
+ s.sort((a,b)=>k==='name'?a.name.localeCompare(b.name,'ja')*d:((a[k]??-1e9)-(b[k]??-1e9))*d);
+ const mx=Math.max(...s.map(r=>Math.abs(r.avg)));
+ $('tbl').querySelector('tbody').innerHTML=s.map(r=>{const col=colorOf(r.c);const w=Math.abs(r.avg)/mx*50;
+  return `<tr data-c="${esc(r.c)}" class="${st.sel.includes(r.c)?'sel':''} ${r.c==='JP'?'jp':''}"><td>${r.rank}</td><td><span class="dot" style="background:${col||'transparent'}"></span>${esc(r.name)}</td><td>${r.last.toFixed(1)}</td><td class="${r.y1<0?'neg':''}">${fmt(r.y1)}</td><td class="hide-s ${r.y5<0?'neg':''}">${fmt(r.y5)}</td><td class="${r.avg<0?'neg':''}">${fmt(r.avg)}<span class="bar"><span style="${r.avg<0?`right:50%;width:${w}%;background:var(--neg)`:`left:50%;width:${w}%;background:var(--pos)`}"></span></span></td><td class="hide-s">${fmt(r.peak)}</td></tr>`}).join('');
+ $('tbl').querySelectorAll('th').forEach(th=>{th.removeAttribute('aria-sort');if(th.dataset.k===k)th.setAttribute('aria-sort',d>0?'ascending':'descending')});
+}
+function render(){chips();finding();draw();table()}
+function seg(id,key,conv){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=conv(b.dataset.v);$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ if(key==='basket'){st.sel=st.sel.filter(c=>D[st.basket][c]);if(!st.sel.length)st.sel=['JP','US']}render()})}
+seg('basket','basket',v=>v);seg('range','range',Number);seg('base','base',v=>v);
+$('add').addEventListener('change',e=>{const c=e.target.value;if(c&&st.sel.length<6){st.sel.push(c);render()}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;st.sel=st.sel.filter(c=>c!==b.dataset.c);render()});
+$('tbl').querySelector('tbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const c=tr.dataset.c;
+ if(st.sel.includes(c))st.sel=st.sel.filter(x=>x!==c);else if(st.sel.length<6)st.sel.push(c);render()});
+$('tbl').querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;
+ if(st.sort===k)st.dir*=-1;else{st.sort=k;st.dir=(k==='name'||k==='rank'||k==='avg'||k==='peak')?1:-1}table()});
+new ResizeObserver(()=>{draw();if(cur===4)drawMini()}).observe(document.body);
+
+function start(j){D=j;
+ $('meta').innerHTML=`データ：BIS（国際決済銀行）　最新月 <b>${pl(D.latest.B)}</b>　自動取得 <b>${esc(D.fetched)}</b>（毎週金曜に取り直し）`;
+ calc();fillLearn();render();go(0)}
+if(window.REER_DATA)start(window.REER_DATA);
+else fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(start).catch(()=>{$('meta').textContent='データを読み込めませんでした。ページを開き直してください。'});
+}
+</script>
+</body>
+</html>
