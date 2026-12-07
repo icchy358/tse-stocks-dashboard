@@ -11,6 +11,12 @@
   WS_EER     M.N.B+N.JP  日本の名目実効為替レート（物価差を入れない、比べるため）
   WS_XRU     M.JP.JPY.A  円の対ドル相場（月平均、1ドル=何円）
   WS_LONG_CPI M.JP+US.628 日本とアメリカの消費者物価指数（2010年=100）
+  WS_LONG_CPI M.JP+US+DE.628 日本・アメリカ・ドイツの消費者物価（1990年から、年平均。原因の説明に使う）
+
+原因の説明に使う OECD の統計（FRED から。取れないときは前回の値を残し、全体は止めない）:
+  LCEAMN01{JP,US,DE}A661N 製造業の時給（指数）
+  ULQBBU01{JP,US,DE}A661S 物を1単位作るのにかかる人件費（単位労働コスト、指数）
+  LFWA64TTJPA647N         日本の15〜64歳の人口
 """
 import csv
 import io
@@ -28,6 +34,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data.json")
 META = os.path.join(HERE, "countries.json")
 SMALL_START = "2015-01"  # 為替と物価は解説に使う分だけ
+CAUSE_START = 1990  # 原因の説明に使う年次データの始まり
+FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
 
 
 def get_csv(key, start=None):
@@ -90,6 +98,63 @@ def to_array(byc, scale):
     return mp(s), mp(e), arr
 
 
+def get_fred(sid):
+    req = urllib.request.Request(FRED + sid, headers={"User-Agent": "reer-weekly-fetch/1.0"})
+    last = None
+    for wait in (0, 10, 30):
+        if wait:
+            time.sleep(wait)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = list(csv.reader(io.StringIO(r.read().decode("utf-8"))))
+            out = {}
+            for row in rows[1:]:
+                v = num(row[1]) if len(row) > 1 else None
+                if v is not None:
+                    out[int(row[0][:4])] = v
+            if not out:
+                raise ValueError("空")
+            return out
+        except Exception as e:
+            last = e
+            print(f"retry FRED {sid}: {e}", file=sys.stderr)
+    raise RuntimeError(f"FRED {sid}: {last}")
+
+
+def yearly(byyear, digits=3):
+    """{年: 値} を CAUSE_START からの配列にする（欠けは null）。"""
+    if not byyear:
+        return []
+    end = max(byyear)
+    return [None if byyear.get(y) is None else round(byyear[y], digits) for y in range(CAUSE_START, end + 1)]
+
+
+def causes(old):
+    """円が安くなった原因の説明に使う年次データ。FRED が取れなければ前回分を使う。"""
+    out = {"start": CAUSE_START}
+    # 物価（BIS、月次を年平均。12か月そろった年だけ）
+    rows = get_csv("WS_LONG_CPI/M.JP+US+DE.628", f"{CAUSE_START}-01")
+    cpi = {}
+    for c, d in series(rows, "REF_AREA").items():
+        by = {}
+        for p, v in d.items():
+            if v is not None:
+                by.setdefault(int(p[:4]), []).append(v)
+        cpi[c] = yearly({y: sum(v) / len(v) for y, v in by.items() if len(v) == 12})
+    out["cpi"] = cpi
+    try:
+        out["wage"] = {c: yearly(get_fred(f"LCEAMN01{c}A661N")) for c in ("JP", "US", "DE")}
+        out["ulc"] = {c: yearly(get_fred(f"ULQBBU01{c}A661S"), 4) for c in ("JP", "US", "DE")}
+        out["wap"] = {"JP": yearly(get_fred("LFWA64TTJPA647N"), 0)}
+    except Exception as e:
+        prev = (old or {}).get("causes") or {}
+        print(f"FRED から取れず、前回の値を使う: {e}", file=sys.stderr)
+        for k in ("wage", "ulc", "wap"):
+            if k in prev:
+                out[k] = prev[k]
+    return out
+
+
 def main():
     eer = {}
     start, latest = {}, {}
@@ -112,6 +177,12 @@ def main():
         ps = [mi(p) for p, v in d.items() if v is not None]
         e = max(ps)
         return [None if d.get(mp(i)) is None else round(d[mp(i)], 3) for i in range(s, e + 1)]
+
+    old_for_causes = None
+    if os.path.exists(OUT):
+        with open(OUT, encoding="utf-8") as f:
+            old_for_causes = json.load(f)
+    cause = causes(old_for_causes)
 
     # ---- 確かめ（おかしければ書き換えない） ----
     problems = []
@@ -151,6 +222,7 @@ def main():
         "nom": nom,
         "fx": {"start": SMALL_START, "JP": small(fx)},
         "cpi": {"start": SMALL_START, "JP": small(cpi["JP"]), "US": small(cpi["US"])},
+        "causes": cause,
     }
     # 中身が変わっていなければ、取得日も書き換えない（毎週むだな更新を残さない）
     if old:
