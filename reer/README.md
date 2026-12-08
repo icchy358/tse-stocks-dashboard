@@ -31,6 +31,7 @@ GitHub の Actions 画面の「reer-weekly」→「Run workflow」で、いつ�
 
 - 取り先：fawazahmed0 の currency-api（jsDelivr → Cloudflare Pages → GitHub の順に試す）。どれも取れない日は ECB の Frankfurter（約30通貨）。どちらもキーは要らない。
 - 20通貨より少ない日は使わない。直近4日のうちに取れなかった日は、次の朝にもう一度試す。それより古くて取れない日は「休み」として記録する。
+- 予備の取り先で埋めた日（currency-api に無い日。例：2025-12-10、2026-12-03）は約30通貨での順位になる。直近14日は毎朝 currency-api で取り直しを試す（Run workflow の refill_days で日数を広げられる）。
 - 約2年（760日）より古い日は消す。ファイルは1日1行なので、毎日の変更は1行だけになる。
 
 ### 強さの計算（strength.js）
