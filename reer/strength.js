@@ -47,7 +47,8 @@ function diagnose(row, fi, ri) {
   if (tr == null || rr == null || n < 2) return null;
   const tp = (tr - 1) / (n - 1), rp = (rr - 1) / (n - 1);
   let v = tp >= 0.6 && rp <= 0.25 ? 'mixed' : tp >= 0.6 ? 'own' : tp <= 0.4 ? 'strong' : 'mid';
-  const vs = ((1 + row[fi] / 100) / (1 + row[ri] / 100) - 1) * 100;
+  // 強さ（対数）の差は、2通貨の実際の対数の動きの n/(n-1) 倍になっている。(n-1)/n を掛けて戻してから % にする
+  const vs = (Math.exp((Math.log(1 + row[fi] / 100) - Math.log(1 + row[ri] / 100)) * (n - 1) / n) - 1) * 100;
   return {v, tr, rr, n, pct: row[fi], ref: row[ri], vs};
 }
 if (typeof module !== 'undefined') { module.exports = {scores, build, rankOf, sizeOf, diagnose, PERIODS}; return; }
@@ -81,7 +82,7 @@ function ahead(d, k) {
 }
 function verdict() {
   const row = rowAt(period, di), d = diagnose(row, FI, RI), lab = S.periods[period].label;
-  if (!d) { $('sxHead').textContent = `${lab}：計算できる日がありません`; $('sxExp').textContent = ''; $('sxAhead').textContent = ''; $('sxGrid').innerHTML = ''; return; }
+  if (!d) { $('sxHead').textContent = `${lab}：この日は計算できません（期間の始めと基準日が同じ日など）`; $('sxExp').textContent = ''; $('sxAhead').textContent = ''; $('sxGrid').innerHTML = ''; return; }
   $('sxHead').textContent = `${lab}で見ると：${HEAD[d.v]}`;
   $('sxExp').innerHTML = `ニュースで見る「対ドル」の動きは <b class="num">${fmt(d.vs)}</b>。${d.n}通貨と比べた円の強さは <b class="num">${fmt(d.pct)}</b> で ${d.n}通貨中 <b class="num">${d.tr}位</b>。ドルは <b class="num">${d.rr}位</b>（${fmt(d.ref)}）。`;
   $('sxAhead').innerHTML = `<b>その先に起きやすいこと</b>${esc(ahead(d, period))}`;
@@ -135,6 +136,7 @@ function matrix() {
   $('sxMxNote').textContent = `${S.periods[period].label}で見た順位を、${g}ずつさかのぼって並べています。左が基準日で、右へ行くほど前の日。▲▼は右どなりの列と比べた順位の上がり下がり。`;
   $('sxMxHead').innerHTML = '<th class="c0">通貨</th>' + cs.map((ci, k) => `<th>${md(S.dates[ci])}${k === 0 ? '<span>基準日</span>' : '<span>&nbsp;</span>'}</th>`).join('');
   const nw = rowAt(period, cs[0]);
+  if (!nw) { $('sxMxNote').textContent = `${jd(S.dates[cs[0]])}は、${S.periods[period].label}の順位を計算できません（期間の始めと基準日が同じ日など）。`; $('sxMxHead').innerHTML = ''; $('sxMxBody').innerHTML = ''; return; }
   const order = S.currencies.map((c, i) => ({c, i, v: nw[i]})).filter(o => o.v != null).sort((a, b) => b.v - a.v);
   $('sxMxBody').innerHTML = order.map(o => {
     const m = S.meta[o.c], peg = m.peg ? `<span class="peg">固定：${esc(m.peg)}</span>` : '';
@@ -152,15 +154,17 @@ function matrix() {
 }
 function table() {
   const row = rowAt(period, di), prev = di > 0 ? rowAt(period, di - 1) : null;
+  if (!row) { $('sxTblNote').textContent = `${jd(S.dates[di])}は、${S.periods[period].label}の順位を計算できません（期間の始めと基準日が同じ日など）。`; $('sxTbl').querySelector('tbody').innerHTML = ''; return; }
   $('sxTblNote').textContent = `${jd(S.dates[di])}の時点で、${S.periods[period].label}の上がり下がりを比べた ${sizeOf(row)}通貨の順位。強さは、ほかの通貨すべてに対する上がり下がりの平均です。`;
   const it = S.currencies.map((c, i) => ({c, i, v: row[i]})).filter(o => o.v != null).sort((a, b) => b.v - a.v);
   const mx = Math.max(...it.map(o => Math.abs(o.v)), 0.01);
   $('sxTbl').querySelector('tbody').innerHTML = it.map((o, k) => {
     const m = S.meta[o.c], peg = m.peg ? `<span class="peg">固定：${esc(m.peg)}</span>` : '';
+    const r = rankOf(row, o.i);
     let ch = '–';
-    if (prev) { const pr = rankOf(prev, o.i); if (pr != null) { const df = pr - (k + 1); ch = df === 0 ? '→' : `<span class="${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲' : '▼'}${Math.abs(df)}</span>`; } }
+    if (prev) { const pr = rankOf(prev, o.i); if (pr != null) { const df = pr - r; ch = df === 0 ? '→' : `<span class="${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲' : '▼'}${Math.abs(df)}</span>`; } }
     const w = Math.max(1, Math.abs(o.v) / mx * 100);
-    return `<tr class="${o.c === 'JPY' ? 'jp' : ''}${o.c === 'USD' ? ' us' : ''}"><td>${k + 1}</td><td><b>${o.c}</b> ${esc(m.name)}${peg}</td><td class="hide-s">${esc(m.region)}</td><td class="${o.v < 0 ? 'neg' : ''}">${fmt(o.v)}<span class="sxbar" style="width:${w.toFixed(0)}px;background:var(${o.v < 0 ? '--neg' : '--pos'})"></span></td><td>${ch}</td></tr>`;
+    return `<tr class="${o.c === 'JPY' ? 'jp' : ''}${o.c === 'USD' ? ' us' : ''}"><td>${r}</td><td><b>${o.c}</b> ${esc(m.name)}${peg}</td><td class="hide-s">${esc(m.region)}</td><td class="${o.v < 0 ? 'neg' : ''}">${fmt(o.v)}<span class="sxbar" style="width:${w.toFixed(0)}px;background:var(${o.v < 0 ? '--neg' : '--pos'})"></span></td><td>${ch}</td></tr>`;
   }).join('');
 }
 function summary() {
