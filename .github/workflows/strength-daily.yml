@@ -6,6 +6,11 @@ on:
     # 毎日 01:15 UTC（日本時間 10:15）。前の日（世界標準時）までの分を取る
     - cron: "15 1 * * *"
   workflow_dispatch:
+    inputs:
+      refill_days:
+        description: "予備の取り先（約30通貨）で埋めた日を取り直す、直近の日数"
+        required: false
+        default: "14"
   push:
     paths:
       - "reer/fetch_strength.py"
@@ -26,7 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 為替レートを取り足す
-        run: python3 reer/fetch_strength.py
+        env:
+          REFILL_DAYS: ${{ github.event.inputs.refill_days || '14' }}
+        run: python3 reer/fetch_strength.py --refill-days "${REFILL_DAYS}"
       - name: 変わっていれば保存する
         run: |
           if git diff --quiet -- reer/strength_rates.json; then

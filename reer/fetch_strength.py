@@ -34,6 +34,8 @@ POLITE_DELAY = 0.08          # 続けて取るときの待ち時間（秒）
 KEEP_DAYS = 760              # 1年の期間 × 1年分の履歴が計算できる長さ＋余裕
 RETRY_DAYS = 4               # 直近この日数は、取れなくても欠測と決めない（配信の遅れのことがある）
 MIN_CCY = 20                 # 1日に取れた通貨がこれより少なければ、その取り先は使わない
+REFILL_DAYS = 14             # 直近この日数は、予備の取り先で埋めた日を currency-api で取り直す
+FULL_MIN = 40                # これより通貨が少ない日は「予備の取り先で埋めた日」とみなす
 
 # ---------------------------------------------------------------------------
 # 対象の50通貨（BIS Triennial 2025 の取引高上位＋主要経済圏）。名前・国・固定相手（peg）
@@ -106,8 +108,8 @@ def _get_json(url: str):
 HITS: dict = {}
 
 
-def fetch_day(d: date):
-    """その日の 1USD あたりの各通貨。取れなければ None。"""
+def fetch_day(d: date, primary_only: bool = False):
+    """その日の 1USD あたりの各通貨。取れなければ None。primary_only なら currency-api だけを試す。"""
     ds = d.isoformat()
     for name, url in (
         ("currency-api/jsdelivr", f"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{ds}/v1/currencies/usd.min.json"),
@@ -121,6 +123,8 @@ def fetch_day(d: date):
             if len(out) >= MIN_CCY:
                 HITS[name] = HITS.get(name, 0) + 1
                 return out
+    if primary_only:
+        return None
     p = _get_json(f"https://api.frankfurter.dev/v1/{ds}?base=USD")
     if p and isinstance(p.get("rates"), dict):
         out = {c: float(v) for c, v in p["rates"].items() if c in CURRENCIES}
@@ -170,6 +174,7 @@ def save(days: dict, updated: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--refill-days", type=int, default=REFILL_DAYS, help="取り直しを試す直近の日数")
     a = ap.parse_args()
 
     days = load()
@@ -187,7 +192,22 @@ def main() -> int:
         if d.weekday() < 5 and d.isoformat() not in days:
             todo.append(d)
         d += timedelta(days=1)
-    print(f"取り足す日: {len(todo)}日")
+    # 直近 REFILL_DAYS 日のうち、予備の取り先（約30通貨）で埋めた日や欠測の日は、currency-api（約50通貨）で取り直す
+    refill = []
+    for k in range(max(0, a.refill_days)):
+        d = end - timedelta(days=k)
+        row = days.get(d.isoformat(), {})
+        if d.weekday() < 5 and d.isoformat() in days and (row is None or len(row) < FULL_MIN):
+            refill.append(d)
+    print(f"取り足す日: {len(todo)}日・取り直す日: {len(refill)}日")
+    better = 0
+    for d in refill:
+        r = fetch_day(d, primary_only=True)
+        old = days[d.isoformat()]
+        if r and (old is None or len(r) > len(old)):
+            days[d.isoformat()] = r
+            better += 1
+        time.sleep(POLITE_DELAY)
     got = miss = wait = 0
     for d in todo:
         r = fetch_day(d)
@@ -207,7 +227,7 @@ def main() -> int:
     if not real:
         print("1日も取れていない。書き換えずに止める。")
         return 1
-    print(f"取れた {got}日・欠測 {miss}日・次回にもう一度 {wait}日。取り先: {HITS}")
+    print(f"取れた {got}日・欠測 {miss}日・次回にもう一度 {wait}日・取り直して増えた {better}日。取り先: {HITS}")
     print(f"新しい範囲: {real[0]} 〜 {real[-1]}（{len(real)}営業日）")
     save(days, real[-1])
     return 0
