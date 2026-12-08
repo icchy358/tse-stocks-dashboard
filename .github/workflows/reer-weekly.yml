@@ -37,7 +37,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reer/data.json
           git commit -m "reer: BIS データを自動更新 $(date -u +%Y-%m-%d)"
-          git push origin HEAD:${GITHUB_REF_NAME}
+          # 同じ時間帯に毎日の自動更新（strength-daily）が保存していても重ならないよう、取り込んでから送る
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}"; then ok=1; break; fi
+            sleep 5
+          done
+          [ "$ok" = 1 ] || { echo "保存（push）に3回失敗しました"; exit 1; }
       # GITHUB_TOKEN での push では公開サイト（Pages）の作り直しが自動で始まらないため、ここで頼む
       - name: 公開サイトを作り直す
         if: github.ref_name == 'main'
