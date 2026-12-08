@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>世界の通貨の買う力</title>
-<meta name="description" content="BIS の実質実効為替レートを毎週自動で取り直し、世界の通貨の「買う力」を比べるページと、ハンバーガーで分かる動く解説">
+<title>円と世界の通貨の強さ</title>
+<meta name="description" content="毎日の世界通貨強弱ランキング（50通貨、毎朝自動更新）と、BIS の実質実効為替レート（64か国・地域、毎週自動更新）を1つにまとめたページ。ハンバーガーで分かる動く解説つき">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -145,6 +145,49 @@ tr.jp{background:color-mix(in srgb,var(--hi) 22%,transparent)}
 .card p{margin:0;font-size:15px}
 a{color:var(--pos)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.bar{display:none}th:nth-child(2),td:nth-child(2){min-width:5.5em}.hide-s{display:none}.dots{margin-left:0;width:100%;justify-content:center}}
+/* ---------- いまの円（2つの物差しのまとめ） ---------- */
+.sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:4px 0 12px}
+.sumcard{background:var(--soft);border-radius:10px;padding:12px 16px}
+.sumcard h3{margin:0 0 4px;font-size:14px;color:var(--sub);font-weight:700}
+.sumcard p{margin:2px 0;font-size:15px}
+.sumv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.sumv b{font-size:24px}
+.sumv small{color:var(--sub);font-size:13px}
+.sumcard .sumsrc{font-size:12px;color:var(--sub)}
+/* ---------- 毎日の強弱 ---------- */
+.sxv{background:var(--soft);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.sxv h2{margin:0 0 6px;font-size:clamp(20px,2.2vw,26px);line-height:1.35}
+.sxv p{margin:4px 0;max-width:95ch}
+.sxv .sxahead{background:var(--bg);border-left:4px solid var(--s1);border-radius:6px;padding:10px 12px;margin-top:10px}
+.sxahead b{display:block;font-size:13px;color:var(--sub)}
+.sxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
+.sxc{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:9px 12px}
+.sxc .k{font-size:12px;color:var(--sub)}
+.sxc .v{font-size:19px;font-weight:700}
+.sxc .n{font-size:12px;color:var(--sub)}
+.up{color:var(--pos)}.dn{color:var(--neg)}
+.sxdate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 16px}
+.sxdate input[type=range]{flex:1;min-width:160px;accent-color:var(--s1)}
+.sxdate input[type=date]{font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);min-height:40px}
+.sxdate button{font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.sxdate button:disabled{opacity:.35;cursor:default}
+.sxdate .cur{font-weight:700}
+.sxfig{position:relative;height:clamp(220px,28vw,300px);margin-bottom:4px}
+.sxleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:0 0 6px}
+.sxleg i{display:inline-block;width:20px;height:0;border-top:3px solid var(--s1);vertical-align:middle;margin-right:6px}
+.sxleg i.u{border-top:2px dashed var(--sub)}
+.sxmx th,.sxmx td{text-align:right;min-width:0}
+.sxmx th{cursor:default}
+.sxmx th span{display:block;font-size:11px;font-weight:400}
+.sxmx .c0{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;min-width:11em;white-space:normal}
+.sxmx tr.jp .c0{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
+.sxmx .dv{font-size:11px;margin-left:4px}
+.peg{font-size:11px;color:var(--sub);border:1px solid var(--rule);border-radius:4px;padding:0 4px;margin-left:6px;white-space:nowrap}
+.sxbar{display:inline-block;height:8px;border-radius:2px;margin-left:8px;vertical-align:middle}
+#sxTbl th{cursor:default}
+#sxTbl td:nth-child(4){text-align:left}
+#sxTbl tr.us{background:var(--soft)}
+@media(max-width:600px){.tabs button{padding:10px 8px;font-size:15px}.sxbar{display:none}#sxTbl td:nth-child(4){text-align:right}.sxmx .c0{min-width:8.5em}}
 </style>
 </head>
 <body>
@@ -155,11 +198,14 @@ a{color:var(--pos)}
 <path d="M4 24h24v1.5c0 2-2 3.5-4 3.5H8c-2 0-4-1.5-4-3.5z" fill="var(--bun)"/></symbol></svg>
 
 <header class="band"><div class="wrap">
-<h1>世界の通貨の「買う力」</h1>
+<h1>円と世界の通貨の強さ</h1>
+<p class="meta">2つの物差しを1つにまとめたページです。<b>毎日の強弱</b>は為替レートだけで「円が売られているのか、ドルが買われているだけなのか」を見ます（毎朝自動更新）。<b>長い目で比べる</b>は物価の差まで入れて「円が長い目で見てどれだけ割安か」を見ます（毎週自動更新）。</p>
+<div class="sumrow"><div class="sumcard" id="sumDaily">毎日の強弱を読み込んでいます…</div><div class="sumcard" id="sumBis">長い目で比べるデータを読み込んでいます…</div></div>
 <p class="meta" id="meta">データを読み込んでいます…</p>
 <div class="tabs" role="tablist">
- <button role="tab" data-view="learn" aria-selected="true">動く解説（ハンバーガーで考える）</button>
- <button role="tab" data-view="world" aria-selected="false">世界で比べる（グラフとランキング）</button>
+ <button role="tab" data-view="learn" aria-selected="true">動く解説<span class="hide-s">（ハンバーガーで考える）</span></button>
+ <button role="tab" data-view="daily" aria-selected="false">毎日の強弱<span class="hide-s">（50通貨のランキング）</span></button>
+ <button role="tab" data-view="world" aria-selected="false">長い目で比べる<span class="hide-s">（64か国・地域）</span></button>
 </div>
 </div></header>
 
@@ -288,6 +334,39 @@ a{color:var(--pos)}
  <div class="dots" id="dots"></div>
 </div>
 </div></section>
+
+<!-- ================= 毎日の強弱（世界通貨強弱ランキング） ================= -->
+<section class="view" id="daily" hidden>
+<div class="band"><div class="wrap">
+<p class="lead">50通貨の為替レートを毎日取り、それぞれの通貨が「ほかの49通貨すべてに対して、どれだけ上がったか・下がったか」の平均で並べたランキングです。ドル1つと比べるだけでは、円が売られているのか、ドルが買われているだけなのかが分かりません。49通貨と比べると、それが見分けられます。</p>
+<div class="sxv"><h2 id="sxHead">読み込んでいます…</h2><p id="sxExp"></p><p class="sxahead" id="sxAhead"></p><div class="sxgrid" id="sxGrid"></div></div>
+<div class="ctrl"><span><span class="lab">期間</span><span class="seg" id="sxPer"></span></span></div>
+<div class="sxdate"><span class="lab">基準日</span><input type="date" id="sxDate" aria-label="基準日"><button id="sxLatest" type="button">最新へ</button><button id="sxPrev" type="button" aria-label="前の営業日">‹</button><input type="range" id="sxSlider" min="0" value="0" step="1" aria-label="基準日を動かす"><button id="sxNext" type="button" aria-label="次の営業日">›</button><span class="cur" id="sxCur"></span></div>
+<h2 class="sec">円の順位はどう動いたか</h2>
+<div class="sxgrid" id="sxDelta" style="margin-bottom:18px"></div>
+<h2 class="sec">円とドルの順位の動き（上ほど強い）</h2>
+<p class="sxleg"><span><i></i>円</span><span><i class="u"></i>米ドル</span><span>縦の点線が基準日</span></p>
+<div class="sxfig" id="sxFig"></div>
+<p class="src" id="sxMeta"></p>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+<h2 class="sec">50通貨のランキング</h2>
+<p class="note" id="sxTblNote"></p>
+<div class="scroll"><table id="sxTbl"><thead><tr><th>順位</th><th>通貨</th><th class="hide-s">国・地域</th><th>強さ</th><th>前の営業日から</th></tr></thead><tbody></tbody></table></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+<h2 class="sec">順位を日付で並べて比べる</h2>
+<p class="note" id="sxMxNote"></p>
+<div class="ctrl"><span><span class="lab">間隔</span><span class="seg" id="sxGran"></span></span><span><span class="lab">列の数</span><span class="seg" id="sxCols"></span></span></div>
+<div class="scroll"><table class="sxmx"><thead><tr id="sxMxHead"></tr></thead><tbody id="sxMxBody"></tbody></table></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap explain">
+<div class="card"><h3>強さの決め方</h3><p>通貨Xの強さ ＝ ほかの通貨すべてに対する上がり下がりの平均。対数で計算するので、ドルで測ってもユーロで測っても同じ順位になります。</p></div>
+<div class="card"><h3>見分け方</h3><p>円が下位で、ドルが真ん中より下なら「円だけが売られている」。円が下位で、ドルが上位4分の1なら「ドル高の分が大きい」。1週間だけの動きは、電気（3か月の平均）や小麦（6か月の平均）の値段には届きにくい点に注意します。</p></div>
+<div class="card"><h3>数字はどう最新になるか</h3><p>毎朝10時15分ごろ（日本時間）に、前の日までの50通貨の為替レートを公開データ（fawazahmed0 の currency-api、取れないときは ECB の Frankfurter）から自動で取り足します。休日は前の営業日の値で計算します。</p></div>
+<div class="card"><h3>「固定」の印</h3><p>香港ドル・UAE ディルハムなどは、ドルやユーロに値段を固定している通貨です。強さは自分の国の力ではなく、固定相手の通貨の動きを映します。</p></div>
+</div></div>
+</section>
 
 <!-- ================= 世界で比べる ================= -->
 <section class="view" id="world" hidden>
@@ -580,12 +659,16 @@ $('tbl').querySelector('thead').addEventListener('click',e=>{const th=e.target.c
  if(st.sort===k)st.dir*=-1;else{st.sort=k;st.dir=(k==='name'||k==='rank'||k==='avg'||k==='peak'||k==='chg')?1:-1}table()});
 new ResizeObserver(()=>{draw();if(cur===4)drawMini();if(cur===5)drawDecomp()}).observe(document.body);
 
+function sumBis(){const s=stats('B',0).sort((a,b)=>a.avg-b.avg),jp=s.findIndex(r=>r.c==='JP'),J=s[jp];if(!J)return;
+ $('sumBis').innerHTML=`<h3>長い目で比べる（BIS 実質実効為替レート）</h3><p class="sumv"><span>円 <b class="num">${f1(J.last)}</b></span><small>2020年＝100、${pl(D.latest.B)}</small></p><p>${lbl('B',J.i0)}からの平均より <b>${fmt(J.avg,0)}</b>。${s.length}か国・地域のうち、割安な順に <b>${jp+1}番目</b>。</p><p class="sumsrc">BIS（国際決済銀行）の月次。毎週金曜に自動で取り直し（${esc(D.fetched)}取得）。</p>`}
 function start(j){D=j;
- $('meta').innerHTML=`データ：BIS（国際決済銀行）　最新月 <b>${pl(D.latest.B)}</b>　自動取得 <b>${esc(D.fetched)}</b>（毎週金曜に取り直し）`;
- calc();fillLearn();render();go(0)}
+ $('meta').innerHTML=`「長い目で比べる」のデータ：BIS（国際決済銀行）　最新月 <b>${pl(D.latest.B)}</b>　自動取得 <b>${esc(D.fetched)}</b>（毎週金曜に取り直し）`;
+ calc();fillLearn();render();go(0);sumBis();
+ if(location.hash==='#daily'||location.hash==='#world')showView(location.hash.slice(1))}
 if(window.REER_DATA)start(window.REER_DATA);
 else fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(start).catch(()=>{$('meta').textContent='データを読み込めませんでした。ページを開き直してください。'});
 }
 </script>
+<script src="strength.js"></script>
 </body>
 </html>

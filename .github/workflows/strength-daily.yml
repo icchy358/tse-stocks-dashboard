@@ -1,0 +1,59 @@
+# 世界通貨強弱ランキング（reer/ の「毎日の強弱」）の為替レートを毎朝取り足す
+name: strength-daily
+
+on:
+  schedule:
+    # 毎日 01:15 UTC（日本時間 10:15）。前の日（世界標準時）までの分を取る
+    - cron: "15 1 * * *"
+  workflow_dispatch:
+    inputs:
+      refill_days:
+        description: "予備の取り先（約30通貨）で埋めた日を取り直す、直近の日数"
+        required: false
+        default: "14"
+  push:
+    paths:
+      - "reer/fetch_strength.py"
+      - ".github/workflows/strength-daily.yml"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: strength-daily
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 為替レートを取り足す
+        env:
+          REFILL_DAYS: ${{ github.event.inputs.refill_days || '14' }}
+        run: python3 reer/fetch_strength.py --refill-days "${REFILL_DAYS}"
+      - name: 変わっていれば保存する
+        run: |
+          if git diff --quiet -- reer/strength_rates.json; then
+            echo "データに変化なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reer/strength_rates.json
+          git commit -m "strength: 為替レートを自動で取り足し $(date -u +%Y-%m-%d)"
+          # 同じ時間帯に別の自動更新（reer-weekly）が保存していても重ならないよう、取り込んでから送る
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}"; then ok=1; break; fi
+            sleep 5
+          done
+          [ "$ok" = 1 ] || { echo "保存（push）に3回失敗しました"; exit 1; }
+      # GITHUB_TOKEN での push では公開サイト（Pages）の作り直しが自動で始まらないため、ここで頼む
+      - name: 公開サイトを作り直す
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq '.status'
