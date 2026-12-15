@@ -61,15 +61,18 @@ const jd = ds => { const [y, m, d] = ds.split('-').map(Number); return `${y}年$
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const md = ds => `${+ds.slice(5, 7)}/${+ds.slice(8)}(${WD[new Date(ds + 'T00:00:00Z').getUTCDay()]})`;
 // FI：見る通貨、RI：比べる相手（はじめは円とドル）。EX：ランキングのボタンでチャートに足した通貨
-let S = null, FI = -1, RI = -1, JI = -1, UI = -1, EX = [], period = '1M', di = 0, gran = 'day', cols = 5, hoverI = null;
-const MAXLINES = 6, EXCOL = ['--s3', '--s4', '--s5', '--s6'];
+let S = null, FI = -1, RI = -1, JI = -1, UI = -1, EX = [], showM = true, showR = true, period = '1M', di = 0, gran = 'day', cols = 5, hoverI = null;
+const MAXLINES = 6, EXCOL = ['--s3', '--s4', '--s5', '--s6', '--s7', '--s8'];
 const rowAt = (k, i) => S.periods[k].pct[i];
 // 円だけは「円」と短く呼ぶ（もとの文と同じ）
 const sn = i => S.currencies[i] === 'JPY' ? '円' : S.meta[S.currencies[i]].name;
 const isDefault = () => FI === JI && RI === UI;
 function lines() {
   // チャートに描く線：見る通貨・比べる相手・足した通貨
-  const out = [{i: FI, col: '--s1', w: 2.8, role: '見る通貨'}, {i: RI, col: '--s2', w: 2, dash: '5 3', role: '比べる相手'}];
+  // 見る通貨・比べる相手の線も×で外せる（showM / showR）。外しても上の見立ては2通貨のまま
+  const out = [];
+  if (showM) out.push({i: FI, col: '--s1', w: 2.8, role: '見る通貨', key: 'm'});
+  if (showR) out.push({i: RI, col: '--s2', w: 2, dash: '5 3', role: '比べる相手', key: 'r'});
   EX.forEach((i, k) => out.push({i, col: EXCOL[k % EXCOL.length], w: 1.8}));
   return out;
 }
@@ -114,13 +117,18 @@ function deltas() {
   }).join('');
 }
 function legend() {
-  const L = lines();
-  $('sxChartHead').textContent = (L.length > 2 ? `${sn(FI)}・${sn(RI)}ほか${L.length - 2}通貨` : `${sn(FI)}と${sn(RI)}`) + 'の順位の動き（上ほど強い）';
-  $('sxLeg').innerHTML = L.map(l => {
-    const style = l.dash ? `border-top:3px dashed var(${l.col})` : `border-top:3px solid var(${l.col})`;
-    const x = l.role ? `<small>${l.role}</small>` : `<button type="button" data-rm="${l.i}" aria-label="${esc(sn(l.i))}を消す" title="チャートから消す">×</button>`;
-    return `<span class="k"><i style="${style}"></i>${esc(sn(l.i))}${x}</span>`;
-  }).join('') + '<span>縦の点線が基準日。線の上にマウスを置くと、その日の順位が出ます</span>';
+  const L = lines(), nm = L.map(l => sn(l.i));
+  $('sxChartHead').textContent = !L.length ? '順位の動き（上ほど強い）' : (nm.length > 2 ? `${nm[0]}・${nm[1]}ほか${nm.length - 2}通貨` : nm.join('と')) + 'の順位の動き（上ほど強い）';
+  const chip = (i, col, dash, role, key, on) => {
+    const style = `border-top:3px ${dash ? 'dashed' : 'solid'} var(${col})`;
+    const btn = !on ? `<button type="button" data-show="${key}" aria-label="${esc(sn(i))}をチャートに戻す" title="チャートに戻す">＋</button>`
+      : key ? `<button type="button" data-hide="${key}" aria-label="${esc(sn(i))}を消す" title="チャートから消す">×</button>`
+      : `<button type="button" data-rm="${i}" aria-label="${esc(sn(i))}を消す" title="チャートから消す">×</button>`;
+    return `<span class="k${on ? '' : ' off'}"><i style="${style}"></i>${esc(sn(i))}${role ? `<small>${role}</small>` : ''}${btn}</span>`;
+  };
+  $('sxLeg').innerHTML = chip(FI, '--s1', false, '見る通貨', 'm', showM) + chip(RI, '--s2', true, '比べる相手', 'r', showR) +
+    EX.map((i, k) => chip(i, EXCOL[k % EXCOL.length], false, '', '', true)).join('') +
+    '<span>縦の点線が基準日。線の上にマウスを置くと、その日の順位が出ます</span>';
 }
 function chart() {
   const box = $('sxFig'), W = box.clientWidth, H = box.clientHeight;
@@ -129,14 +137,14 @@ function chart() {
   const pts = c => S.dates.map((_, i) => { const row = rowAt(period, i); return {i, r: rankOf(row, c), n: sizeOf(row)}; }).filter(p => p.r != null);
   const L = lines().map(l => Object.assign({}, l, {p: pts(l.i)}));
   const all = L.flatMap(l => l.p);
-  if (all.length < 2) { box.innerHTML = ''; return; }
+  if (all.length < 2) { box.innerHTML = `<p class="note" style="padding:24px 8px">${L.length ? 'この期間は順位を計算できません。' : 'チャートに出す通貨がありません。凡例の「＋」か、ランキングの「＋ 表示」で足してください。'}</p>`; return; }
   const maxN = Math.max(...all.map(p => p.n));
   const x = i => mL + (W - mL - mR) * i / Math.max(1, N - 1), y = r => mT + (H - mT - mB) * (r - 1) / Math.max(1, maxN - 1);
   const path = p => p.map((q, k) => `${k ? 'L' : 'M'}${x(q.i).toFixed(1)},${y(q.r).toFixed(1)}`).join('');
   const grid = [1, Math.round(maxN / 2), maxN].map(r => `<line x1="${mL}" y1="${y(r)}" x2="${W - mR}" y2="${y(r)}" stroke="var(--rule)"/><text x="${mL - 8}" y="${y(r) + 4}" text-anchor="end" font-size="12" fill="var(--sub)">${r}位</text>`).join('');
   const ticks = [0, Math.floor((N - 1) / 2), N - 1].map((i, k) => `<text x="${x(i)}" y="${H - 8}" text-anchor="${['start', 'middle', 'end'][k]}" font-size="12" fill="var(--sub)">${jd(S.dates[i])}</text>`).join('');
   // 足した線を先に、見る通貨を一番上に描く
-  const order = L.slice(2).concat([L[1], L[0]]);
+  const order = L.filter(l => !l.key).concat(L.filter(l => l.key === 'r'), L.filter(l => l.key === 'm'));
   const paths = order.filter(l => l.p.length >= 2).map(l => `<path d="${path(l.p)}" fill="none" stroke="var(${l.col})" stroke-width="${l.w}" stroke-linejoin="round"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}/>`).join('');
   const dots = order.map(l => { const h = l.p.find(p => p.i === di); return h ? `<circle cx="${x(h.i)}" cy="${y(h.r)}" r="${l.role === '見る通貨' ? 5 : 3.5}" fill="var(${l.col})"/>` : ''; }).join('');
   const hv = hoverI != null ? `<line x1="${x(hoverI)}" y1="${mT}" x2="${x(hoverI)}" y2="${H - mB}" stroke="var(--sub)" stroke-width="1"/>` : '';
@@ -175,8 +183,10 @@ function nameCell(c, i) {
   return `<button type="button" class="sxnm" data-main="${i}" title="${esc(m.name)}を「見る通貨」にする"><b>${c}</b> ${esc(m.name)}</button>${peg}`;
 }
 function toggleCell(i) {
-  if (i === FI) return `<span class="sxtag" style="--c:var(--s1)"><i></i>見る通貨</span>`;
-  if (i === RI) return `<span class="sxtag" style="--c:var(--s2)"><i></i>比べる相手</span>`;
+  if (i === FI || i === RI) {
+    const m = i === FI, on = m ? showM : showR, c = m ? 'var(--s1)' : 'var(--s2)';
+    return `<button type="button" class="sxtg" data-${on ? 'hide' : 'show'}="${m ? 'm' : 'r'}" aria-pressed="${on}" style="--c:${on ? c : 'var(--rule)'}" title="${m ? '見る通貨' : '比べる相手'}の線を${on ? '消す' : '戻す'}">${on ? '<i></i>' : '＋ '}${m ? '見る通貨' : '比べる相手'}</button>`;
+  }
   const on = EX.includes(i), c = on ? colOf(i) : 'var(--rule)';
   return `<button type="button" class="sxtg" data-tg="${i}" aria-pressed="${on}" style="--c:${c}">${on ? '<i></i>表示中' : '＋ 表示'}</button>`;
 }
@@ -235,20 +245,22 @@ function render() {
   $('sxMain').value = S.currencies[FI]; $('sxRef').value = S.currencies[RI]; $('sxReset').disabled = isDefault();
   verdict(); deltas(); legend(); chart(); matrix(); table();
 }
+const room = () => { while ((showM ? 1 : 0) + (showR ? 1 : 0) + EX.length > MAXLINES) EX.shift(); };
+function setShow(k, on) { if (k === 'm') showM = on; else showR = on; room(); render(); }
 function setMain(i) {
   if (i === FI) return;
-  if (i === RI) RI = FI; // 相手と同じ通貨を選んだら入れかえる
-  FI = i; EX = EX.filter(j => j !== FI && j !== RI); render();
+  if (i === RI) { RI = FI; const t = showM; showM = showR; showR = t; } // 相手と同じ通貨を選んだら入れかえる
+  FI = i; showM = true; room(); EX = EX.filter(j => j !== FI && j !== RI); render();
 }
 function setRef(i) {
   if (i === RI) return;
-  if (i === FI) FI = RI;
-  RI = i; EX = EX.filter(j => j !== FI && j !== RI); render();
+  if (i === FI) { FI = RI; const t = showM; showM = showR; showR = t; }
+  RI = i; showR = true; room(); EX = EX.filter(j => j !== FI && j !== RI); render();
 }
 function toggle(i) {
   if (i === FI || i === RI) return;
   if (EX.includes(i)) EX = EX.filter(j => j !== i);
-  else { if (2 + EX.length >= MAXLINES) EX.shift(); EX.push(i); } // 6本を超えるときは、いちばん古く足した線を消す
+  else { EX.push(i); room(); } // 6本を超えるときは、いちばん古く足した線を消す
   render();
 }
 function start(R) {
@@ -257,14 +269,16 @@ function start(R) {
   $('sxMain').innerHTML = opts; $('sxRef').innerHTML = opts;
   $('sxMain').onchange = e => setMain(S.currencies.indexOf(e.target.value));
   $('sxRef').onchange = e => setRef(S.currencies.indexOf(e.target.value));
-  $('sxSwap').onclick = () => { const t = FI; FI = RI; RI = t; render(); };
-  $('sxReset').onclick = () => { FI = JI; RI = UI; EX = EX.filter(j => j !== FI && j !== RI); render(); };
+  $('sxSwap').onclick = () => { const t = FI; FI = RI; RI = t; const u = showM; showM = showR; showR = u; render(); };
+  $('sxReset').onclick = () => { FI = JI; RI = UI; showM = showR = true; EX = EX.filter(j => j !== FI && j !== RI); render(); };
   const pin = $('sxPin'), pb = $('sxPinBtn');
   pb.onclick = () => { const on = !pin.classList.contains('pinned'); pin.classList.toggle('pinned', on); pb.setAttribute('aria-pressed', on); pb.textContent = on ? '📌 固定中' : '📌 固定する'; chart(); };
   // ランキング・日付の表・凡例のボタン（作り直しても効くように、外側で受ける）
   document.getElementById('daily').addEventListener('click', e => {
-    const t = e.target.closest('[data-tg],[data-main],[data-rm]'); if (!t) return;
-    if (t.dataset.tg != null) toggle(+t.dataset.tg);
+    const t = e.target.closest('[data-tg],[data-main],[data-rm],[data-hide],[data-show]'); if (!t) return;
+    if (t.dataset.hide != null) setShow(t.dataset.hide, false);
+    else if (t.dataset.show != null) setShow(t.dataset.show, true);
+    else if (t.dataset.tg != null) toggle(+t.dataset.tg);
     else if (t.dataset.main != null) setMain(+t.dataset.main);
     else if (t.dataset.rm != null) { EX = EX.filter(j => j !== +t.dataset.rm); render(); }
   });
