@@ -61,6 +61,7 @@ const jd = ds => { const [y, m, d] = ds.split('-').map(Number); return `${y}年$
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const md = ds => `${+ds.slice(5, 7)}/${+ds.slice(8)}(${WD[new Date(ds + 'T00:00:00Z').getUTCDay()]})`;
 // FI：見る通貨、RI：比べる相手（はじめは円とドル）。EX：ランキングのボタンでチャートに足した通貨
+let pegOn = false, pmHover = null, PM = null;
 let S = null, FI = -1, RI = -1, JI = -1, UI = -1, EX = [], showM = true, showR = true, period = '1M', di = 0, gran = 'day', cols = 5, hoverI = null;
 const MAXLINES = 6, EXCOL = ['--s3', '--s4', '--s5', '--s6', '--s7', '--s8'];
 const rowAt = (k, i) => S.periods[k].pct[i];
@@ -212,6 +213,67 @@ function matrix() {
     return `<tr class="${rowCls(o.i)}"><td class="c0">${nameCell(o.c, o.i)}</td>${cells}<td>${toggleCell(o.i)}</td></tr>`;
   }).join('');
 }
+// 通貨ペアの総当たり表：縦（行）の通貨を、横（列）の通貨で買ったときの上がり下がり。どちらも強い順に並べる
+// ペアの動きは強さの数字から出す：ln(1+X/Y) = (ln(1+強さX) − ln(1+強さY)) × (n−1)/n（diagnose と同じ戻し方）
+const pairPct = (sx, sy, n) => (Math.exp((Math.log(1 + sx / 100) - Math.log(1 + sy / 100)) * (n - 1) / n) - 1) * 100;
+function pairmap() {
+  const box = $('sxPm'), row = rowAt(period, di);
+  if (!row) { box.innerHTML = ''; $('sxPmLeg').innerHTML = ''; $('sxPmNote').textContent = `${jd(S.dates[di])}は、${S.periods[period].label}の順位を計算できません。`; PM = null; return; }
+  const n = sizeOf(row);
+  const it = S.currencies.map((c, i) => ({c, i, v: row[i]})).filter(o => o.v != null && (pegOn || !S.meta[o.c].peg)).sort((a, b) => b.v - a.v);
+  const m = it.length;
+  const avail = Math.max(320, box.parentElement.clientWidth);
+  const lab = 44, cs = Math.max(13, Math.min(40, Math.floor((avail - lab - 4) / m)));
+  const W = lab + cs * m, H = lab + cs * m;
+  const V = it.map(a => it.map(b => a.i === b.i ? null : pairPct(a.v, b.v, n)));
+  const abs = V.flat().filter(v => v != null).map(Math.abs).sort((a, b) => a - b);
+  const top = Math.max(0.5, abs[Math.floor(abs.length * 0.95)] || 1); // 上位5%の大きな動き（アルゼンチンペソなど）で色の差が消えないよう、95%の位置で色を最大にする
+  const col = v => { const t = Math.min(1, Math.abs(v) / top), k = Math.round(10 + 80 * Math.pow(t, 0.75)); return `color-mix(in srgb,var(${v >= 0 ? '--pos' : '--neg'}) ${k}%,var(--bg))`; };
+  const showNum = cs >= 34;
+  const mark = new Set([FI, RI, ...EX]);
+  let g = '';
+  it.forEach((a, r) => {
+    const y = lab + r * cs;
+    g += `<text x="${lab - 4}" y="${y + cs / 2 + 3.5}" text-anchor="end" font-size="${cs >= 16 ? 11 : 9}" fill="var(${mark.has(a.i) ? '--ink' : '--sub'})"${mark.has(a.i) ? ' font-weight="700"' : ''}>${a.c}</text>`;
+    const x = lab + r * cs;
+    g += `<text transform="translate(${x + cs / 2 + 3.5},${lab - 4}) rotate(-90)" font-size="${cs >= 16 ? 11 : 9}" fill="var(${mark.has(a.i) ? '--ink' : '--sub'})"${mark.has(a.i) ? ' font-weight="700"' : ''}>${a.c}</text>`;
+    it.forEach((b, c) => {
+      const v = V[r][c], x2 = lab + c * cs;
+      if (v == null) { g += `<rect x="${x2}" y="${y}" width="${cs}" height="${cs}" fill="var(--soft)"/>`; return; }
+      g += `<rect class="c" x="${x2 + .5}" y="${y + .5}" width="${cs - 1}" height="${cs - 1}" rx="${cs >= 16 ? 2 : 1}" fill="${col(v)}"/>`;
+      if (showNum) g += `<text x="${x2 + cs / 2}" y="${y + cs / 2 + 4}" text-anchor="middle" font-size="11" fill="var(--ink)" pointer-events="none">${v >= 0 ? '+' : ''}${v.toFixed(1)}</text>`;
+    });
+  });
+  // 見る通貨と比べる相手のマス（いまのチャートの組み合わせ）を枠で示す
+  const rF = it.findIndex(o => o.i === FI), cR = it.findIndex(o => o.i === RI);
+  if (rF >= 0 && cR >= 0) g += `<rect x="${lab + cR * cs}" y="${lab + rF * cs}" width="${cs}" height="${cs}" fill="none" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>`;
+  box.style.width = W + 'px'; box.style.height = H + 'px';
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${m}通貨の総当たり表">${g}<g id="sxPmHv"></g></svg><div class="tip" id="sxPmTip"></div>`;
+  PM = {it, V, lab, cs, m, W, H};
+  pmHoverDraw();
+  $('sxPmNote').textContent = `${jd(S.dates[di])}の時点で、${S.periods[period].label}の上がり下がり。縦の通貨（行）を、横の通貨（列）で買ったときの値段の動きです。縦も横も強い順に並べているので、右上ほど「強い通貨 × 弱い通貨」で大きく上がったペア、左下ほど大きく下がったペアになります。マスにマウスを置くと数字が出て、押すとその2通貨をチャートに出します。枠のマスが、いまの「見る通貨 × 比べる相手」です。`;
+  $('sxPmLeg').innerHTML = `<span>${fmt(-top)}以下</span><span class="bar" style="background:linear-gradient(90deg,var(--neg),color-mix(in srgb,var(--neg) 12%,var(--bg)),color-mix(in srgb,var(--pos) 12%,var(--bg)),var(--pos))"></span><span>${fmt(top)}以上</span><span>（${m}通貨・${m * (m - 1) / 2}ペア）</span>`;
+}
+function pmHoverDraw() {
+  // マウスを置いたマスの行と列の枠、数字の吹き出しだけを描き直す（表そのものは作り直さない）
+  const hvG = $('sxPmHv'), tip = $('sxPmTip'); if (!PM || !hvG) return;
+  const {it, V, lab, cs, m, W, H} = PM, h = pmHover;
+  if (!h || h.r >= m || h.c >= m || V[h.r][h.c] == null) { hvG.innerHTML = ''; tip.style.display = 'none'; return; }
+  hvG.innerHTML = `<rect x="${lab}" y="${lab + h.r * cs}" width="${cs * m}" height="${cs}" fill="none" stroke="var(--ink)" stroke-opacity=".5" pointer-events="none"/><rect x="${lab + h.c * cs}" y="${lab}" width="${cs}" height="${cs * m}" fill="none" stroke="var(--ink)" stroke-opacity=".5" pointer-events="none"/>`;
+  const a = it[h.r], b = it[h.c], v = V[h.r][h.c], A = sn(a.i), B = sn(b.i);
+  tip.innerHTML = `<div><b style="margin:0;padding:0">${a.c}/${b.c}　${fmt(v)}</b></div><div>${esc(A)}の値段が、${esc(B)}で見て ${Math.abs(v).toFixed(2)}% ${v >= 0 ? '上がった' : '下がった'}（${esc(A)}${v >= 0 ? '高' : '安'}・${esc(B)}${v >= 0 ? '安' : '高'}）</div><div style="color:var(--sub);font-size:12px;margin-top:4px">押すと、この2通貨をチャートと上の見立てに出します</div>`;
+  tip.style.display = 'block';
+  const cx = lab + (h.c + 1) * cs, cy = lab + h.r * cs, tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = (cx + 8 + tw > W ? Math.max(0, lab + h.c * cs - 8 - tw) : cx + 8) + 'px';
+  tip.style.top = Math.max(0, Math.min(H - th, cy - th / 2)) + 'px';
+}
+function pmCell(e) {
+  if (!PM) return null;
+  const r = $('sxPm').getBoundingClientRect(), x = e.clientX - r.left - PM.lab, y = e.clientY - r.top - PM.lab;
+  if (x < 0 || y < 0) return null;
+  const c = Math.floor(x / PM.cs), rr = Math.floor(y / PM.cs);
+  return c < PM.m && rr < PM.m && c !== rr ? {r: rr, c} : null;
+}
 function table() {
   const row = rowAt(period, di), prev = di > 0 ? rowAt(period, di - 1) : null;
   if (!row) { $('sxTblNote').textContent = `${jd(S.dates[di])}は、${S.periods[period].label}の順位を計算できません（期間の始めと基準日が同じ日など）。`; $('sxTbl').querySelector('tbody').innerHTML = ''; return; }
@@ -243,7 +305,7 @@ function render() {
   $('sxDate').value = S.dates[di]; $('sxSlider').value = di; $('sxCur').textContent = jd(S.dates[di]);
   $('sxPrev').disabled = di <= 0; $('sxNext').disabled = di >= S.dates.length - 1;
   $('sxMain').value = S.currencies[FI]; $('sxRef').value = S.currencies[RI]; $('sxReset').disabled = isDefault();
-  verdict(); deltas(); legend(); chart(); matrix(); table();
+  verdict(); deltas(); legend(); chart(); pairmap(); matrix(); table();
 }
 const room = () => { while ((showM ? 1 : 0) + (showR ? 1 : 0) + EX.length > MAXLINES) EX.shift(); };
 function setShow(k, on) { if (k === 'm') showM = on; else showR = on; room(); render(); }
@@ -300,6 +362,13 @@ function start(R) {
   dt.onchange = e => { const v = e.target.value; if (!v) { dt.value = S.dates[di]; return; } di = Math.max(0, idxOnOrBefore(v)); render(); };
   $('sxMeta').textContent = `為替レート：${jd(S.dates[0])}〜${jd(S.latest)}（${S.dates.length}営業日）。毎朝10時15分ごろ（日本時間）に、前の日の分まで自動で取り足します。`;
   new ResizeObserver(() => chart()).observe($('sxFig'));
+  { let w0 = 0; new ResizeObserver(() => { const w = $('sxPm').parentElement.clientWidth; if (w !== w0) { w0 = w; pairmap(); } }).observe($('sxPm').parentElement); }
+  $('sxPeg').onchange = e => { pegOn = e.target.checked; pairmap(); };
+  const pmb = $('sxPm');
+  pmb.addEventListener('mousemove', e => { const h = pmCell(e); if (JSON.stringify(h) !== JSON.stringify(pmHover)) { pmHover = h; pmHoverDraw(); } });
+  pmb.addEventListener('mouseleave', () => { if (pmHover) { pmHover = null; pmHoverDraw(); } });
+  pmb.addEventListener('click', e => { const h = pmCell(e); if (!h) return; const a = PM.it[h.r].i, b = PM.it[h.c].i;
+    FI = a; RI = b; EX = EX.filter(j => j !== FI && j !== RI); showM = showR = true; room(); pmHover = null; render(); });
   summary(); render();
 }
 fetch('strength_rates.json', {cache: 'no-cache'}).then(r => r.json()).then(start)
