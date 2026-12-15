@@ -187,6 +187,45 @@ a{color:var(--pos)}
 #sxTbl th{cursor:default}
 #sxTbl td:nth-child(4){text-align:left}
 #sxTbl tr.us{background:var(--soft)}
+/* 2026-12-16 全通貨で比べる・チャートを固定 */
+.sxpick{gap:10px 14px;margin:4px 0 14px}
+.sxpick select{min-width:12em}
+.sxbtn{font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.sxbtn[aria-pressed=true]{background:var(--soft);border-color:var(--ink)}
+.sxsplit{display:grid;gap:20px}
+.sxpin{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+.sxpinhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.sxpinhd h2.sec{font-size:18px;margin:0}
+.sxper{margin:8px 0 0}
+.sxpin .sxdate{margin:8px 0}
+.sxleg .k{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:3px 6px 3px 10px;background:var(--bg);color:var(--ink)}
+.sxleg .k i{width:18px;border-top-width:3px;margin:0}
+.sxleg .k button{border:0;background:none;color:var(--sub);font:inherit;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;min-height:0}
+.sxleg .k small{color:var(--sub)}
+.sxfig .tip{min-width:12em}
+.sxtg{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
+.sxtg[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);font-weight:700}
+.sxtg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.sxtag{font-size:12px;color:var(--sub);white-space:nowrap}
+.sxtag i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.sxnm{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.sxnm:hover b{text-decoration:underline}
+#sxTbl tr.me{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
+#sxTbl tr.ref{background:var(--soft)}
+.sxmx tr.me .c0{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
+.sxmx tr.ref .c0{background:var(--soft)}
+@media(min-width:1100px){
+ .sxsplit{grid-template-columns:minmax(0,1fr) minmax(420px,1fr)}
+ .sxpin{grid-column:2;grid-row:1}
+ .sxbody{grid-column:1;grid-row:1}
+ .sxpin.pinned{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+}
+@media(max-width:1099px){
+ .sxpin.pinned{position:sticky;top:0;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.18);border-radius:0 0 12px 12px}
+ .sxpin.pinned .sxdate,.sxpin.pinned .src{display:none}
+ .sxpin.pinned .sxfig{height:170px}
+ .sxpin.pinned .sxleg>span:last-child{display:none}
+}
 @media(max-width:600px){.tabs button{padding:10px 8px;font-size:15px}.sxbar{display:none}#sxTbl td:nth-child(4){text-align:right}.sxmx .c0{min-width:8.5em}}
 </style>
 </head>
@@ -339,26 +378,30 @@ a{color:var(--pos)}
 <section class="view" id="daily" hidden>
 <div class="band"><div class="wrap">
 <p class="lead">50通貨の為替レートを毎日取り、それぞれの通貨が「ほかの49通貨すべてに対して、どれだけ上がったか・下がったか」の平均で並べたランキングです。ドル1つと比べるだけでは、円が売られているのか、ドルが買われているだけなのかが分かりません。49通貨と比べると、それが見分けられます。</p>
+<div class="ctrl sxpick"><span><label class="lab" for="sxMain">見る通貨</label><select id="sxMain"></select></span><button type="button" class="sxbtn" id="sxSwap" title="見る通貨と比べる相手を入れかえます">⇄ 入れかえ</button><span><label class="lab" for="sxRef">比べる相手</label><select id="sxRef"></select></span><button type="button" class="sxbtn" id="sxReset">円とドルに戻す</button></div>
 <div class="sxv"><h2 id="sxHead">読み込んでいます…</h2><p id="sxExp"></p><p class="sxahead" id="sxAhead"></p><div class="sxgrid" id="sxGrid"></div></div>
-<div class="ctrl"><span><span class="lab">期間</span><span class="seg" id="sxPer"></span></span></div>
+<h2 class="sec" id="sxDeltaHead">円の順位はどう動いたか</h2>
+<div class="sxgrid" id="sxDelta"></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap sxsplit">
+<aside class="sxpin pinned" id="sxPin">
+<div class="sxpinhd"><h2 class="sec" id="sxChartHead">円とドルの順位の動き（上ほど強い）</h2><button type="button" class="sxbtn" id="sxPinBtn" aria-pressed="true" title="下にスクロールしても、このチャートを画面に出したままにします">📌 固定中</button></div>
+<div class="ctrl sxper"><span><span class="lab">期間</span><span class="seg" id="sxPer"></span></span></div>
 <div class="sxdate"><span class="lab">基準日</span><input type="date" id="sxDate" aria-label="基準日"><button id="sxLatest" type="button">最新へ</button><button id="sxPrev" type="button" aria-label="前の営業日">‹</button><input type="range" id="sxSlider" min="0" value="0" step="1" aria-label="基準日を動かす"><button id="sxNext" type="button" aria-label="次の営業日">›</button><span class="cur" id="sxCur"></span></div>
-<h2 class="sec">円の順位はどう動いたか</h2>
-<div class="sxgrid" id="sxDelta" style="margin-bottom:18px"></div>
-<h2 class="sec">円とドルの順位の動き（上ほど強い）</h2>
-<p class="sxleg"><span><i></i>円</span><span><i class="u"></i>米ドル</span><span>縦の点線が基準日</span></p>
+<div class="sxleg" id="sxLeg"></div>
 <div class="sxfig" id="sxFig"></div>
 <p class="src" id="sxMeta"></p>
-</div></div>
-<div class="band" style="padding-top:0"><div class="wrap">
+</aside>
+<div class="sxbody">
 <h2 class="sec">50通貨のランキング</h2>
 <p class="note" id="sxTblNote"></p>
-<div class="scroll"><table id="sxTbl"><thead><tr><th>順位</th><th>通貨</th><th class="hide-s">国・地域</th><th>強さ</th><th>前の営業日から</th></tr></thead><tbody></tbody></table></div>
-</div></div>
-<div class="band" style="padding-top:0"><div class="wrap">
-<h2 class="sec">順位を日付で並べて比べる</h2>
+<p class="note">右の「チャート」のボタンを押すと、その通貨の順位の線がチャートに足されます（6本まで）。もう一度押すと消えます。通貨の名前を押すと、その通貨を「見る通貨」にします。</p>
+<div class="scroll"><table id="sxTbl"><thead><tr><th>順位</th><th>通貨</th><th class="hide-s">国・地域</th><th>強さ</th><th>前の営業日から</th><th>チャート</th></tr></thead><tbody></tbody></table></div>
+<h2 class="sec" style="margin-top:32px">順位を日付で並べて比べる</h2>
 <p class="note" id="sxMxNote"></p>
 <div class="ctrl"><span><span class="lab">間隔</span><span class="seg" id="sxGran"></span></span><span><span class="lab">列の数</span><span class="seg" id="sxCols"></span></span></div>
 <div class="scroll"><table class="sxmx"><thead><tr id="sxMxHead"></tr></thead><tbody id="sxMxBody"></tbody></table></div>
+</div>
 </div></div>
 <div class="band" style="padding-top:0"><div class="wrap explain">
 <div class="card"><h3>強さの決め方</h3><p>通貨Xの強さ ＝ ほかの通貨すべてに対する上がり下がりの平均。対数で計算するので、ドルで測ってもユーロで測っても同じ順位になります。</p></div>

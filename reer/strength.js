@@ -60,16 +60,26 @@ const fmt = v => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : '') + v.toFi
 const jd = ds => { const [y, m, d] = ds.split('-').map(Number); return `${y}年${m}月${d}日`; };
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const md = ds => `${+ds.slice(5, 7)}/${+ds.slice(8)}(${WD[new Date(ds + 'T00:00:00Z').getUTCDay()]})`;
-let S = null, FI = -1, RI = -1, period = '1M', di = 0, gran = 'day', cols = 5;
+// FI：見る通貨、RI：比べる相手（はじめは円とドル）。EX：ランキングのボタンでチャートに足した通貨
+let S = null, FI = -1, RI = -1, JI = -1, UI = -1, EX = [], period = '1M', di = 0, gran = 'day', cols = 5, hoverI = null;
+const MAXLINES = 6, EXCOL = ['--s3', '--s4', '--s5', '--s6'];
 const rowAt = (k, i) => S.periods[k].pct[i];
-const nm = c => S.meta[c].name;
+// 円だけは「円」と短く呼ぶ（もとの文と同じ）
+const sn = i => S.currencies[i] === 'JPY' ? '円' : S.meta[S.currencies[i]].name;
+const isDefault = () => FI === JI && RI === UI;
+function lines() {
+  // チャートに描く線：見る通貨・比べる相手・足した通貨
+  const out = [{i: FI, col: '--s1', w: 2.8, role: '見る通貨'}, {i: RI, col: '--s2', w: 2, dash: '5 3', role: '比べる相手'}];
+  EX.forEach((i, k) => out.push({i, col: EXCOL[k % EXCOL.length], w: 1.8}));
+  return out;
+}
+const colOf = i => { const L = lines().find(l => l.i === i); return L ? `var(${L.col})` : null; };
 
-const HEAD = {
-  own: '円だけが売られている（円の独歩安）',
-  mixed: '円安だが、ドル高の分が大きい',
-  strong: '円は強い側にある',
-  mid: '円は真ん中あたり'
-};
+function headText(v) {
+  if (isDefault()) return {own: '円だけが売られている（円の独歩安）', mixed: '円安だが、ドル高の分が大きい', strong: '円は強い側にある', mid: '円は真ん中あたり'}[v];
+  const X = sn(FI), Y = sn(RI);
+  return {own: `${X}だけが売られている（${X}の独歩安）`, mixed: `${X}は弱いが、${Y}が強い分が大きい`, strong: `${X}は強い側にある`, mid: `${X}は真ん中あたり`}[v];
+}
 function ahead(d, k) {
   const short = k === '1W';
   const t = {
@@ -82,14 +92,19 @@ function ahead(d, k) {
 }
 function verdict() {
   const row = rowAt(period, di), d = diagnose(row, FI, RI), lab = S.periods[period].label;
-  if (!d) { $('sxHead').textContent = `${lab}：この日は計算できません（期間の始めと基準日が同じ日など）`; $('sxExp').textContent = ''; $('sxAhead').textContent = ''; $('sxGrid').innerHTML = ''; return; }
-  $('sxHead').textContent = `${lab}で見ると：${HEAD[d.v]}`;
-  $('sxExp').innerHTML = `ニュースで見る「対ドル」の動きは <b class="num">${fmt(d.vs)}</b>。${d.n}通貨と比べた円の強さは <b class="num">${fmt(d.pct)}</b> で ${d.n}通貨中 <b class="num">${d.tr}位</b>。ドルは <b class="num">${d.rr}位</b>（${fmt(d.ref)}）。`;
-  $('sxAhead').innerHTML = `<b>その先に起きやすいこと</b>${esc(ahead(d, period))}`;
-  $('sxGrid').innerHTML = [['円の順位', `${d.tr} / ${d.n}`], ['円の強さ', fmt(d.pct)], ['ドルの順位', `${d.rr} / ${d.n}`], ['対ドルだけで見ると', fmt(d.vs)]]
-    .map(([k, v]) => `<div class="sxc"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
+  if (!d) { $('sxHead').textContent = `${lab}：この日は計算できません（期間の始めと基準日が同じ日など。どちらかの通貨のデータが無い日も計算できません）`; $('sxExp').textContent = ''; $('sxAhead').textContent = ''; $('sxAhead').hidden = true; $('sxGrid').innerHTML = ''; return; }
+  const X = sn(FI), Y = sn(RI);
+  $('sxHead').textContent = `${lab}で見ると：${headText(d.v)}`;
+  const pair = isDefault() ? 'ニュースで見る「対ドル」の動き' : `${X}の「対${Y}」の動き`;
+  $('sxExp').innerHTML = `${pair}は <b class="num">${fmt(d.vs)}</b>。${d.n}通貨と比べた${esc(X)}の強さは <b class="num">${fmt(d.pct)}</b> で ${d.n}通貨中 <b class="num">${d.tr}位</b>。${esc(Y)}は <b class="num">${d.rr}位</b>（${fmt(d.ref)}）。`;
+  const ah = $('sxAhead'); ah.hidden = false;
+  if (isDefault()) ah.innerHTML = `<b>その先に起きやすいこと</b>${esc(ahead(d, period))}`;
+  else ah.innerHTML = `<b>見分け方</b>${esc(X)}が下から4割に入っていて、${esc(Y)}が上位4分の1なら「${esc(Y)}が強い分が大きい」、それ以外の下位は「${esc(X)}だけが売られている」と見ます。暮らしへの影響（「その先に起きやすいこと」）の説明は、円とドルのときだけ出します。`;
+  $('sxGrid').innerHTML = [[`${X}の順位`, `${d.tr} / ${d.n}`], [`${X}の強さ`, fmt(d.pct)], [`${Y}の順位`, `${d.rr} / ${d.n}`], [`対${Y}だけで見ると`, fmt(d.vs)]]
+    .map(([k, v]) => `<div class="sxc"><div class="k">${esc(k)}</div><div class="v num">${v}</div></div>`).join('');
 }
 function deltas() {
+  $('sxDeltaHead').textContent = `${sn(FI)}の順位はどう動いたか`;
   const cur = rankOf(rowAt(period, di), FI);
   $('sxDelta').innerHTML = [['前の営業日と比べて', 1], ['1週間前と比べて', 5], ['1か月前と比べて', 21], ['3か月前と比べて', 63]].map(([l, b]) => {
     const j = di - b, past = j >= 0 ? rankOf(rowAt(period, j), FI) : null;
@@ -98,24 +113,49 @@ function deltas() {
     return `<div class="sxc"><div class="k">${l}</div><div class="v ${cls}">${df === 0 ? '変わらず' : (df > 0 ? '▲ ' : '▼ ') + Math.abs(df)}</div><div class="n">${past}位 → ${cur}位</div></div>`;
   }).join('');
 }
+function legend() {
+  const L = lines();
+  $('sxChartHead').textContent = (L.length > 2 ? `${sn(FI)}・${sn(RI)}ほか${L.length - 2}通貨` : `${sn(FI)}と${sn(RI)}`) + 'の順位の動き（上ほど強い）';
+  $('sxLeg').innerHTML = L.map(l => {
+    const style = l.dash ? `border-top:3px dashed var(${l.col})` : `border-top:3px solid var(${l.col})`;
+    const x = l.role ? `<small>${l.role}</small>` : `<button type="button" data-rm="${l.i}" aria-label="${esc(sn(l.i))}を消す" title="チャートから消す">×</button>`;
+    return `<span class="k"><i style="${style}"></i>${esc(sn(l.i))}${x}</span>`;
+  }).join('') + '<span>縦の点線が基準日。線の上にマウスを置くと、その日の順位が出ます</span>';
+}
 function chart() {
   const box = $('sxFig'), W = box.clientWidth, H = box.clientHeight;
   if (!W) return;
   const mL = 46, mR = 12, mT = 12, mB = 28, N = S.dates.length;
   const pts = c => S.dates.map((_, i) => { const row = rowAt(period, i); return {i, r: rankOf(row, c), n: sizeOf(row)}; }).filter(p => p.r != null);
-  const pj = pts(FI), pu = pts(RI);
-  if (pj.length < 2) { box.innerHTML = ''; return; }
-  const maxN = Math.max(...pj.map(p => p.n));
+  const L = lines().map(l => Object.assign({}, l, {p: pts(l.i)}));
+  const all = L.flatMap(l => l.p);
+  if (all.length < 2) { box.innerHTML = ''; return; }
+  const maxN = Math.max(...all.map(p => p.n));
   const x = i => mL + (W - mL - mR) * i / Math.max(1, N - 1), y = r => mT + (H - mT - mB) * (r - 1) / Math.max(1, maxN - 1);
   const path = p => p.map((q, k) => `${k ? 'L' : 'M'}${x(q.i).toFixed(1)},${y(q.r).toFixed(1)}`).join('');
   const grid = [1, Math.round(maxN / 2), maxN].map(r => `<line x1="${mL}" y1="${y(r)}" x2="${W - mR}" y2="${y(r)}" stroke="var(--rule)"/><text x="${mL - 8}" y="${y(r) + 4}" text-anchor="end" font-size="12" fill="var(--sub)">${r}位</text>`).join('');
   const ticks = [0, Math.floor((N - 1) / 2), N - 1].map((i, k) => `<text x="${x(i)}" y="${H - 8}" text-anchor="${['start', 'middle', 'end'][k]}" font-size="12" fill="var(--sub)">${jd(S.dates[i])}</text>`).join('');
-  const here = pj.find(p => p.i === di);
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="円とドルの順位の動き">${grid}${ticks}` +
-    `<path d="${path(pu)}" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="4 3"/>` +
-    `<path d="${path(pj)}" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round"/>` +
-    `<line x1="${x(di)}" y1="${mT}" x2="${x(di)}" y2="${H - mB}" stroke="var(--ink)" stroke-dasharray="3 3"/>` +
-    (here ? `<circle cx="${x(here.i)}" cy="${y(here.r)}" r="5" fill="var(--s1)"/>` : '') + '</svg>';
+  // 足した線を先に、見る通貨を一番上に描く
+  const order = L.slice(2).concat([L[1], L[0]]);
+  const paths = order.filter(l => l.p.length >= 2).map(l => `<path d="${path(l.p)}" fill="none" stroke="var(${l.col})" stroke-width="${l.w}" stroke-linejoin="round"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}/>`).join('');
+  const dots = order.map(l => { const h = l.p.find(p => p.i === di); return h ? `<circle cx="${x(h.i)}" cy="${y(h.r)}" r="${l.role === '見る通貨' ? 5 : 3.5}" fill="var(${l.col})"/>` : ''; }).join('');
+  const hv = hoverI != null ? `<line x1="${x(hoverI)}" y1="${mT}" x2="${x(hoverI)}" y2="${H - mB}" stroke="var(--sub)" stroke-width="1"/>` : '';
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(lines().map(l => sn(l.i)).join('・'))}の順位の動き">${grid}${ticks}${paths}` +
+    `<line x1="${x(di)}" y1="${mT}" x2="${x(di)}" y2="${H - mB}" stroke="var(--ink)" stroke-dasharray="3 3"/>${hv}${dots}</svg><div class="tip" id="sxTip"></div>`;
+  const tip = $('sxTip');
+  if (hoverI != null) {
+    const row = rowAt(period, hoverI);
+    const rs = L.map(l => ({l, r: rankOf(row, l.i), v: row ? row[l.i] : null})).sort((a, b) => (a.r ?? 999) - (b.r ?? 999));
+    tip.innerHTML = `<div><b style="margin:0;padding:0">${jd(S.dates[hoverI])}</b></div>` + rs.map(o => `<div class="r"><i style="background:var(${o.l.col})"></i>${esc(sn(o.l.i))}<b>${o.r == null ? '–' : o.r + '位'}　${fmt(o.v)}</b></div>`).join('') + '<div style="color:var(--sub);font-size:12px;margin-top:4px">押すと、この日を基準日にします</div>';
+    tip.style.display = 'block';
+    const tx = x(hoverI), tw = tip.offsetWidth;
+    tip.style.left = (tx + 14 + tw > W ? tx - 14 - tw : tx + 14) + 'px'; tip.style.top = mT + 'px';
+  }
+}
+function idxFromEvent(e) {
+  const box = $('sxFig'), r = box.getBoundingClientRect(), W = box.clientWidth, mL = 46, mR = 12, N = S.dates.length;
+  const i = Math.round((e.clientX - r.left - mL) / (W - mL - mR) * (N - 1));
+  return Math.max(0, Math.min(N - 1, i));
 }
 function idxOnOrBefore(ds) { let lo = 0, hi = S.dates.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (S.dates[m] <= ds) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
 function monthsBack(ds, k) { const b = new Date(ds + 'T00:00:00Z'), t = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth() - k, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(b.getUTCDate(), last)); return iso(t); }
@@ -129,17 +169,27 @@ function colIdx() {
   }
   return out;
 }
+const rowCls = i => i === FI ? 'me' : i === RI ? 'ref' : '';
+function nameCell(c, i) {
+  const m = S.meta[c], peg = m.peg ? `<span class="peg">固定：${esc(m.peg)}</span>` : '';
+  return `<button type="button" class="sxnm" data-main="${i}" title="${esc(m.name)}を「見る通貨」にする"><b>${c}</b> ${esc(m.name)}</button>${peg}`;
+}
+function toggleCell(i) {
+  if (i === FI) return `<span class="sxtag" style="--c:var(--s1)"><i></i>見る通貨</span>`;
+  if (i === RI) return `<span class="sxtag" style="--c:var(--s2)"><i></i>比べる相手</span>`;
+  const on = EX.includes(i), c = on ? colOf(i) : 'var(--rule)';
+  return `<button type="button" class="sxtg" data-tg="${i}" aria-pressed="${on}" style="--c:${c}">${on ? '<i></i>表示中' : '＋ 表示'}</button>`;
+}
 function matrix() {
   const cs = colIdx();
   if (!cs.length) { $('sxMxHead').innerHTML = ''; $('sxMxBody').innerHTML = ''; return; }
   const g = {day: '営業日', week: '1週間', month: '1か月'}[gran];
   $('sxMxNote').textContent = `${S.periods[period].label}で見た順位を、${g}ずつさかのぼって並べています。左が基準日で、右へ行くほど前の日。▲▼は右どなりの列と比べた順位の上がり下がり。`;
-  $('sxMxHead').innerHTML = '<th class="c0">通貨</th>' + cs.map((ci, k) => `<th>${md(S.dates[ci])}${k === 0 ? '<span>基準日</span>' : '<span>&nbsp;</span>'}</th>`).join('');
+  $('sxMxHead').innerHTML = '<th class="c0">通貨</th>' + cs.map((ci, k) => `<th>${md(S.dates[ci])}${k === 0 ? '<span>基準日</span>' : '<span>&nbsp;</span>'}</th>`).join('') + '<th>チャート</th>';
   const nw = rowAt(period, cs[0]);
   if (!nw) { $('sxMxNote').textContent = `${jd(S.dates[cs[0]])}は、${S.periods[period].label}の順位を計算できません（期間の始めと基準日が同じ日など）。`; $('sxMxHead').innerHTML = ''; $('sxMxBody').innerHTML = ''; return; }
   const order = S.currencies.map((c, i) => ({c, i, v: nw[i]})).filter(o => o.v != null).sort((a, b) => b.v - a.v);
   $('sxMxBody').innerHTML = order.map(o => {
-    const m = S.meta[o.c], peg = m.peg ? `<span class="peg">固定：${esc(m.peg)}</span>` : '';
     const cells = cs.map((ci, k) => {
       const r = rankOf(rowAt(period, ci), o.i);
       if (r == null) return '<td>–</td>';
@@ -149,7 +199,7 @@ function matrix() {
       if (older != null) { const pr = rankOf(rowAt(period, older), o.i); if (pr != null) { const df = pr - r; dv = df === 0 ? '<span class="dv">→</span>' : `<span class="dv ${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲' : '▼'}${Math.abs(df)}</span>`; } }
       return `<td><b>${r}</b>${dv}</td>`;
     }).join('');
-    return `<tr class="${o.c === 'JPY' ? 'jp' : ''}"><td class="c0"><b>${o.c}</b> ${esc(m.name)}${peg}</td>${cells}</tr>`;
+    return `<tr class="${rowCls(o.i)}"><td class="c0">${nameCell(o.c, o.i)}</td>${cells}<td>${toggleCell(o.i)}</td></tr>`;
   }).join('');
 }
 function table() {
@@ -158,22 +208,23 @@ function table() {
   $('sxTblNote').textContent = `${jd(S.dates[di])}の時点で、${S.periods[period].label}の上がり下がりを比べた ${sizeOf(row)}通貨の順位。強さは、ほかの通貨すべてに対する上がり下がりの平均です。`;
   const it = S.currencies.map((c, i) => ({c, i, v: row[i]})).filter(o => o.v != null).sort((a, b) => b.v - a.v);
   const mx = Math.max(...it.map(o => Math.abs(o.v)), 0.01);
-  $('sxTbl').querySelector('tbody').innerHTML = it.map((o, k) => {
-    const m = S.meta[o.c], peg = m.peg ? `<span class="peg">固定：${esc(m.peg)}</span>` : '';
-    const r = rankOf(row, o.i);
+  $('sxTbl').querySelector('tbody').innerHTML = it.map(o => {
+    const m = S.meta[o.c], r = rankOf(row, o.i);
     let ch = '–';
     if (prev) { const pr = rankOf(prev, o.i); if (pr != null) { const df = pr - r; ch = df === 0 ? '→' : `<span class="${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲' : '▼'}${Math.abs(df)}</span>`; } }
     const w = Math.max(1, Math.abs(o.v) / mx * 100);
-    return `<tr class="${o.c === 'JPY' ? 'jp' : ''}${o.c === 'USD' ? ' us' : ''}"><td>${r}</td><td><b>${o.c}</b> ${esc(m.name)}${peg}</td><td class="hide-s">${esc(m.region)}</td><td class="${o.v < 0 ? 'neg' : ''}">${fmt(o.v)}<span class="sxbar" style="width:${w.toFixed(0)}px;background:var(${o.v < 0 ? '--neg' : '--pos'})"></span></td><td>${ch}</td></tr>`;
+    return `<tr class="${rowCls(o.i)}"><td>${r}</td><td>${nameCell(o.c, o.i)}</td><td class="hide-s">${esc(m.region)}</td><td class="${o.v < 0 ? 'neg' : ''}">${fmt(o.v)}<span class="sxbar" style="width:${w.toFixed(0)}px;background:var(${o.v < 0 ? '--neg' : '--pos'})"></span></td><td>${ch}</td><td>${toggleCell(o.i)}</td></tr>`;
   }).join('');
 }
 function summary() {
+  // ページ上の「いまの円」のまとめは、選んだ通貨にかかわらず円とドルで出す
   const el = $('sumDaily'); if (!el) return;
   const L = S.dates.length - 1;
-  const r = k => { const row = rowAt(k, L); return {r: rankOf(row, FI), n: sizeOf(row), p: row ? row[FI] : null}; };
-  const w = r('1W'), m = r('1M'), y = r('1Y'), d = diagnose(rowAt('1Y', L), FI, RI);
+  const r = k => { const row = rowAt(k, L); return {r: rankOf(row, JI), n: sizeOf(row), p: row ? row[JI] : null}; };
+  const w = r('1W'), m = r('1M'), y = r('1Y'), d = diagnose(rowAt('1Y', L), JI, UI);
+  const H0 = {own: '円だけが売られている（円の独歩安）', mixed: '円安だが、ドル高の分が大きい', strong: '円は強い側にある', mid: '円は真ん中あたり'};
   el.innerHTML = `<h3>毎日の強弱（世界通貨強弱ランキング）</h3><p class="sumv"><span>1週間 <b class="num">${w.r ?? '–'}位</b></span><span>1か月 <b class="num">${m.r ?? '–'}位</b></span><span>1年 <b class="num">${y.r ?? '–'}位</b></span><small>${y.n}通貨中</small></p>` +
-    `<p>1年で見ると：<b>${d ? HEAD[d.v] : '–'}</b>。円の強さ ${fmt(y.p)}、ドルは ${d ? d.rr + '位' : '–'}。</p><p class="sumsrc">為替レート ${jd(S.latest)} の分まで。毎朝自動で取り足し。</p>`;
+    `<p>1年で見ると：<b>${d ? H0[d.v] : '–'}</b>。円の強さ ${fmt(y.p)}、ドルは ${d ? d.rr + '位' : '–'}。</p><p class="sumsrc">為替レート ${jd(S.latest)} の分まで。毎朝自動で取り足し。</p>`;
 }
 function render() {
   document.querySelectorAll('#sxPer button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === period));
@@ -181,10 +232,46 @@ function render() {
   document.querySelectorAll('#sxCols button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === cols));
   $('sxDate').value = S.dates[di]; $('sxSlider').value = di; $('sxCur').textContent = jd(S.dates[di]);
   $('sxPrev').disabled = di <= 0; $('sxNext').disabled = di >= S.dates.length - 1;
-  verdict(); deltas(); chart(); matrix(); table();
+  $('sxMain').value = S.currencies[FI]; $('sxRef').value = S.currencies[RI]; $('sxReset').disabled = isDefault();
+  verdict(); deltas(); legend(); chart(); matrix(); table();
+}
+function setMain(i) {
+  if (i === FI) return;
+  if (i === RI) RI = FI; // 相手と同じ通貨を選んだら入れかえる
+  FI = i; EX = EX.filter(j => j !== FI && j !== RI); render();
+}
+function setRef(i) {
+  if (i === RI) return;
+  if (i === FI) FI = RI;
+  RI = i; EX = EX.filter(j => j !== FI && j !== RI); render();
+}
+function toggle(i) {
+  if (i === FI || i === RI) return;
+  if (EX.includes(i)) EX = EX.filter(j => j !== i);
+  else { if (2 + EX.length >= MAXLINES) EX.shift(); EX.push(i); } // 6本を超えるときは、いちばん古く足した線を消す
+  render();
 }
 function start(R) {
-  S = build(R); FI = S.currencies.indexOf('JPY'); RI = S.currencies.indexOf('USD'); di = S.dates.length - 1;
+  S = build(R); JI = S.currencies.indexOf('JPY'); UI = S.currencies.indexOf('USD'); FI = JI; RI = UI; di = S.dates.length - 1;
+  const opts = S.currencies.map(c => `<option value="${c}">${c} ${esc(S.meta[c].name)}</option>`).join('');
+  $('sxMain').innerHTML = opts; $('sxRef').innerHTML = opts;
+  $('sxMain').onchange = e => setMain(S.currencies.indexOf(e.target.value));
+  $('sxRef').onchange = e => setRef(S.currencies.indexOf(e.target.value));
+  $('sxSwap').onclick = () => { const t = FI; FI = RI; RI = t; render(); };
+  $('sxReset').onclick = () => { FI = JI; RI = UI; EX = EX.filter(j => j !== FI && j !== RI); render(); };
+  const pin = $('sxPin'), pb = $('sxPinBtn');
+  pb.onclick = () => { const on = !pin.classList.contains('pinned'); pin.classList.toggle('pinned', on); pb.setAttribute('aria-pressed', on); pb.textContent = on ? '📌 固定中' : '📌 固定する'; chart(); };
+  // ランキング・日付の表・凡例のボタン（作り直しても効くように、外側で受ける）
+  document.getElementById('daily').addEventListener('click', e => {
+    const t = e.target.closest('[data-tg],[data-main],[data-rm]'); if (!t) return;
+    if (t.dataset.tg != null) toggle(+t.dataset.tg);
+    else if (t.dataset.main != null) setMain(+t.dataset.main);
+    else if (t.dataset.rm != null) { EX = EX.filter(j => j !== +t.dataset.rm); render(); }
+  });
+  const fig = $('sxFig');
+  fig.addEventListener('mousemove', e => { const i = idxFromEvent(e); if (i !== hoverI) { hoverI = i; chart(); } });
+  fig.addEventListener('mouseleave', () => { hoverI = null; chart(); });
+  fig.addEventListener('click', e => { di = idxFromEvent(e); render(); });
   $('sxPer').innerHTML = PERIODS.map(([k, l]) => `<button data-k="${k}" aria-pressed="false">${l}</button>`).join('');
   $('sxGran').innerHTML = [['day', '営業日'], ['week', '週'], ['month', '月']].map(([g, l]) => `<button data-g="${g}">${l}</button>`).join('');
   $('sxCols').innerHTML = [3, 5, 10].map(n => `<button data-n="${n}">${n}列</button>`).join('');
