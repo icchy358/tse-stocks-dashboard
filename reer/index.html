@@ -215,6 +215,16 @@ a{color:var(--pos)}
 #sxTbl tr.ref{background:var(--soft)}
 .sxmx tr.me .c0{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
 .sxmx tr.ref .c0{background:var(--soft)}
+/* 2026-12-16 通貨ペアの総当たり表 */
+.sxchk{font-size:14px;color:var(--sub);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.sxchk input{width:18px;height:18px;accent-color:var(--s1)}
+.sxpmw{overflow-x:auto;padding-bottom:4px}
+.sxpm{position:relative}
+.sxpm svg{display:block}
+.sxpm rect.c{cursor:pointer}
+.sxpm .tip{white-space:normal;width:max-content;max-width:280px}
+.sxpmleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--sub);margin:8px 0 0}
+.sxpmleg .bar{width:180px;height:10px;border-radius:3px}
 @media(min-width:1100px){
  .sxsplit{grid-template-columns:minmax(0,1fr) minmax(420px,1fr)}
  .sxpin{grid-column:2;grid-row:1}
@@ -394,7 +404,12 @@ a{color:var(--pos)}
 <p class="src" id="sxMeta"></p>
 </aside>
 <div class="sxbody">
-<h2 class="sec">50通貨のランキング</h2>
+<h2 class="sec">通貨ペアの総当たり表</h2>
+<p class="note" id="sxPmNote"></p>
+<div class="ctrl"><label class="sxchk"><input type="checkbox" id="sxPeg"> ドルやユーロに値段を固定している7通貨（香港ドルなど）も入れる</label></div>
+<div class="sxpmw"><div class="sxpm" id="sxPm"></div></div>
+<div class="sxpmleg" id="sxPmLeg"></div>
+<h2 class="sec" style="margin-top:32px">50通貨のランキング</h2>
 <p class="note" id="sxTblNote"></p>
 <p class="note">右の「チャート」のボタンを押すと、その通貨の順位の線がチャートに足されます（6本まで）。もう一度押すと消えます。円・ドル（見る通貨・比べる相手）の線も、ここかチャートの凡例の×で消せます。通貨の名前を押すと、その通貨を「見る通貨」にします。</p>
 <div class="scroll"><table id="sxTbl"><thead><tr><th>順位</th><th>通貨</th><th class="hide-s">国・地域</th><th>強さ</th><th>前の営業日から</th><th>チャート</th></tr></thead><tbody></tbody></table></div>
