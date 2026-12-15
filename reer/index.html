@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#14181c;--sub:#5d6873;--rule:#dfe3e7;--soft:#f4f6f8;--hi:#ffd84a;--neg:#d64545;--pos:#257de0;
---s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--bun:#d9962f;--meat:#6b3a1f;--leaf:#3fa34d}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#8e5bd9;--s8:#8d6e63;--bun:#d9962f;--meat:#6b3a1f;--leaf:#3fa34d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#a682ef;--s8:#b08a78}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#a682ef;--s8:#b08a78}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(18px,3vw,40px);padding-inline:max(5vw,16px)}
@@ -202,6 +202,7 @@ a{color:var(--pos)}
 .sxleg .k i{width:18px;border-top-width:3px;margin:0}
 .sxleg .k button{border:0;background:none;color:var(--sub);font:inherit;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;min-height:0}
 .sxleg .k small{color:var(--sub)}
+.sxleg .k.off{opacity:.55;border-style:dashed}
 .sxfig .tip{min-width:12em}
 .sxtg{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;min-height:30px;cursor:pointer;white-space:nowrap}
 .sxtg[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);font-weight:700}
@@ -395,7 +396,7 @@ a{color:var(--pos)}
 <div class="sxbody">
 <h2 class="sec">50通貨のランキング</h2>
 <p class="note" id="sxTblNote"></p>
-<p class="note">右の「チャート」のボタンを押すと、その通貨の順位の線がチャートに足されます（6本まで）。もう一度押すと消えます。通貨の名前を押すと、その通貨を「見る通貨」にします。</p>
+<p class="note">右の「チャート」のボタンを押すと、その通貨の順位の線がチャートに足されます（6本まで）。もう一度押すと消えます。円・ドル（見る通貨・比べる相手）の線も、ここかチャートの凡例の×で消せます。通貨の名前を押すと、その通貨を「見る通貨」にします。</p>
 <div class="scroll"><table id="sxTbl"><thead><tr><th>順位</th><th>通貨</th><th class="hide-s">国・地域</th><th>強さ</th><th>前の営業日から</th><th>チャート</th></tr></thead><tbody></tbody></table></div>
 <h2 class="sec" style="margin-top:32px">順位を日付で並べて比べる</h2>
 <p class="note" id="sxMxNote"></p>
