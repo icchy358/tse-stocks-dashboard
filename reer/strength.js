@@ -131,7 +131,28 @@ function legend() {
     EX.map((i, k) => chip(i, EXCOL[k % EXCOL.length], false, '', '', true)).join('') +
     '<span>縦の点線が基準日。線の上にマウスを置くと、その日の順位が出ます</span>';
 }
+// チャートの下の「選んだ通貨の比べ表」：チャートに出している通貨の数字を並べる。チャートにマウスを置いた日に切り替わる
+function cmp() {
+  const box = $('sxCmp'); if (!box) return;
+  const L = lines(), i0 = hoverI != null ? hoverI : di, row = rowAt(period, i0);
+  if (!L.length) { box.innerHTML = ''; return; }
+  if (!row) { box.innerHTML = `<p class="note">${jd(S.dates[i0])}は、${S.periods[period].label}の順位を計算できません。</p>`; return; }
+  const n = sizeOf(row), M = sn(FI);
+  const mv = (back, i) => { const j = i0 - back; if (j < 0) return '<span class="sub">–</span>'; const r0 = rankOf(rowAt(period, j), i), r1 = rankOf(row, i); if (r0 == null || r1 == null) return '<span class="sub">–</span>'; const df = r0 - r1; return df === 0 ? '<span class="sub">→</span>' : `<span class="${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲' : '▼'}${Math.abs(df)}</span>`; };
+  const rs = L.map(l => ({l, r: rankOf(row, l.i), v: row[l.i]})).sort((a, b) => (a.r ?? 999) - (b.r ?? 999));
+  const body = rs.map(({l, r, v}) => {
+    const vs = l.i === FI || v == null || row[FI] == null ? '<span class="sub">–</span>' : (q => `<span class="${q < 0 ? 'neg' : ''}">${fmt(q)}</span>`)(pairPct(v, row[FI], n));
+    const sw = `<i style="border-top:3px ${l.dash ? 'dashed' : 'solid'} var(${l.col})"></i>`;
+    const tag = l.role ? `<small>${l.role}</small>` : '';
+    const rm = l.key ? `<button type="button" class="x" data-hide="${l.key}" title="チャートから消す" aria-label="${esc(sn(l.i))}を消す">×</button>` : `<button type="button" class="x" data-rm="${l.i}" title="チャートから消す" aria-label="${esc(sn(l.i))}を消す">×</button>`;
+    return `<tr class="${l.i === FI ? 'me' : ''}"><td class="nm">${sw}<button type="button" class="sxnm" data-main="${l.i}" title="${esc(sn(l.i))}を「見る通貨」にする"><b>${S.currencies[l.i]}</b> ${esc(sn(l.i))}</button>${tag}</td><td>${r == null ? '–' : r + '位'}</td><td class="${v != null && v < 0 ? 'neg' : ''}">${fmt(v)}</td><td>${mv(5, l.i)}</td><td>${mv(21, l.i)}</td><td>${vs}</td><td>${rm}</td></tr>`;
+  }).join('');
+  box.innerHTML = `<div class="hd"><b>選んだ通貨の比べ表</b><span>${jd(S.dates[i0])}・${S.periods[period].label}の上がり下がり${hoverI != null && hoverI !== di ? '（マウスを置いた日）' : '（基準日）'}</span></div>` +
+    `<table><thead><tr><th>通貨</th><th>順位</th><th>強さ</th><th>1週間前から</th><th>1か月前から</th><th title="${esc(M)}で見たときの、その通貨の値段の動き">対${esc(M)}</th><th></th></tr></thead><tbody>${body}</tbody></table>` +
+    `<p class="sub">順位は${n}通貨中。「対${esc(M)}」は、その通貨の値段が${esc(M)}で見てどれだけ動いたか（＋なら${esc(M)}に対して高くなった）。通貨の名前を押すと「見る通貨」になります。</p>`;
+}
 function chart() {
+  cmp();
   const box = $('sxFig'), W = box.clientWidth, H = box.clientHeight;
   if (!W) return;
   const mL = 46, mR = 12, mT = 12, mB = 28, N = S.dates.length;
@@ -312,12 +333,18 @@ function setShow(k, on) { if (k === 'm') showM = on; else showR = on; room(); re
 function setMain(i) {
   if (i === FI) return;
   if (i === RI) { RI = FI; const t = showM; showM = showR; showR = t; } // 相手と同じ通貨を選んだら入れかえる
-  FI = i; showM = true; room(); EX = EX.filter(j => j !== FI && j !== RI); render();
+  const old = FI;
+  FI = i; showM = true;
+  if (old !== RI && old !== FI && !EX.includes(old)) EX.push(old); // それまでの見る通貨は、足した線としてチャートに残す
+  EX = EX.filter(j => j !== FI && j !== RI); room(); render();
 }
 function setRef(i) {
   if (i === RI) return;
   if (i === FI) { FI = RI; const t = showM; showM = showR; showR = t; }
-  RI = i; showR = true; room(); EX = EX.filter(j => j !== FI && j !== RI); render();
+  const old = RI;
+  RI = i; showR = true;
+  if (old !== FI && old !== RI && !EX.includes(old)) EX.push(old); // それまでの比べる相手も、足した線としてチャートに残す
+  EX = EX.filter(j => j !== FI && j !== RI); room(); render();
 }
 function toggle(i) {
   if (i === FI || i === RI) return;

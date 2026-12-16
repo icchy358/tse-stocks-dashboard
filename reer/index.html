@@ -215,6 +215,23 @@ a{color:var(--pos)}
 #sxTbl tr.ref{background:var(--soft)}
 .sxmx tr.me .c0{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
 .sxmx tr.ref .c0{background:var(--soft)}
+/* 2026-12-16 選んだ通貨の比べ表（チャートの下） */
+.sxcmp{margin-top:10px;border-top:1px solid var(--rule);padding-top:10px}
+.sxcmp .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px}
+.sxcmp .hd span{font-size:13px;color:var(--sub)}
+.sxcmp table{font-size:14px}
+.sxcmp th{cursor:default;font-size:12px;padding:6px 6px}
+.sxcmp td{padding:6px 6px}
+.sxcmp th:first-child,.sxcmp td:first-child{text-align:left}
+.sxcmp td.nm{white-space:normal}
+.sxcmp td.nm i{display:inline-block;width:16px;height:0;vertical-align:middle;margin-right:6px}
+.sxcmp td.nm small{font-size:11px;color:var(--sub);margin-left:6px}
+.sxcmp tr.me{background:color-mix(in srgb,var(--hi) 18%,var(--bg))}
+.sxcmp .sub{color:var(--sub)}
+.sxcmp p.sub{font-size:12px;margin:6px 0 0}
+.sxcmp .x{border:0;background:none;color:var(--sub);font:inherit;font-size:15px;cursor:pointer;padding:2px 6px}
+.sxcmp .x:hover{color:var(--ink)}
+@media(max-width:1099px){.sxpin.pinned .sxcmp{display:none}}
 /* 2026-12-16 通貨ペアの総当たり表 */
 .sxchk{font-size:14px;color:var(--sub);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .sxchk input{width:18px;height:18px;accent-color:var(--s1)}
@@ -401,6 +418,7 @@ a{color:var(--pos)}
 <div class="sxdate"><span class="lab">基準日</span><input type="date" id="sxDate" aria-label="基準日"><button id="sxLatest" type="button">最新へ</button><button id="sxPrev" type="button" aria-label="前の営業日">‹</button><input type="range" id="sxSlider" min="0" value="0" step="1" aria-label="基準日を動かす"><button id="sxNext" type="button" aria-label="次の営業日">›</button><span class="cur" id="sxCur"></span></div>
 <div class="sxleg" id="sxLeg"></div>
 <div class="sxfig" id="sxFig"></div>
+<div class="sxcmp" id="sxCmp"></div>
 <p class="src" id="sxMeta"></p>
 </aside>
 <div class="sxbody">
