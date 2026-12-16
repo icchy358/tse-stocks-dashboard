@@ -148,7 +148,7 @@ function cmp() {
     return `<tr class="${l.i === FI ? 'me' : ''}"><td class="nm">${sw}<button type="button" class="sxnm" data-main="${l.i}" title="${esc(sn(l.i))}を「見る通貨」にする"><b>${S.currencies[l.i]}</b> ${esc(sn(l.i))}</button>${tag}</td><td>${r == null ? '–' : r + '位'}</td><td class="${v != null && v < 0 ? 'neg' : ''}">${fmt(v)}</td><td>${mv(5, l.i)}</td><td>${mv(21, l.i)}</td><td>${vs}</td><td>${rm}</td></tr>`;
   }).join('');
   box.innerHTML = `<div class="hd"><b>選んだ通貨の比べ表</b><span>${jd(S.dates[i0])}・${S.periods[period].label}の上がり下がり${hoverI != null && hoverI !== di ? '（マウスを置いた日）' : '（基準日）'}</span></div>` +
-    `<table><thead><tr><th>通貨</th><th>順位</th><th>強さ</th><th>1週間前から</th><th>1か月前から</th><th title="${esc(M)}で見たときの、その通貨の値段の動き">対${esc(M)}</th><th></th></tr></thead><tbody>${body}</tbody></table>` +
+    `<div class="tw"><table><thead><tr><th>通貨</th><th>順位</th><th>強さ</th><th>1週間前から</th><th>1か月前から</th><th title="${esc(M)}で見たときの、その通貨の値段の動き">対${esc(M)}</th><th></th></tr></thead><tbody>${body}</tbody></table></div>` +
     `<p class="sub">順位は${n}通貨中。「対${esc(M)}」は、その通貨の値段が${esc(M)}で見てどれだけ動いたか（＋なら${esc(M)}に対して高くなった）。通貨の名前を押すと「見る通貨」になります。</p>`;
 }
 function chart() {
