@@ -33,8 +33,10 @@ function build(R) {
   const dates = real.filter(d => d >= addDays(last, -SPAN_MAX));
   const periods = {};
   for (const [k, label, days] of PERIODS) {
-    periods[k] = {label, pct: dates.map(d => {
+    const start = [];
+    periods[k] = {label, start, pct: dates.map(d => {
       const s = onOrBefore(days == null ? d.slice(0, 4) + '-01-01' : addDays(d, -days));
+      start.push(s);
       if (!s || s >= d) return null;
       return scores(map.get(s), map.get(d));
     })};
@@ -160,18 +162,27 @@ function win() {
   if (di < w0) w0 = di;
   return {w0, N};
 }
-const FEW = 40; // これより通貨が少ない日は、ECB（約30通貨）しかない時期を含む
+const FEW = 40; // これより通貨が少ない日は、ECB など（約30通貨）のレートしか無い日を使っている
+const CAPI_START = '2024-03-02'; // これより前の日は、約30〜35通貨のレートしか無い
+// 通貨が少ない理由：期間の始めが2024年3月より前（old）か、予備の取り先で埋めた日（fallback。例：2026-12-03）を使っている
+const fewWhy = i => { const s = S.periods[period].start[i]; return s && s < CAPI_START ? 'old' : 'fallback'; };
 function chart() {
   cmp();
   const box = $('sxFig'), W = box.clientWidth, H = box.clientHeight;
   if (!W) return;
   const mL = 52, mR = 12, mT = 12, mB = 28, {w0, N} = win(), M = N - 1 - w0;
   // 各日の「比べた通貨の数」。2024年3月より前のレートを使う日は約30通貨になる
-  let nMin = Infinity, nMax = 0;
-  for (let i = w0; i < N; i++) { const n = sizeOf(rowAt(period, i)); if (n) { nMin = Math.min(nMin, n); nMax = Math.max(nMax, n); } }
+  let nMin = Infinity, nMax = 0, fewOld = 0, fewFb = 0, oldMin = Infinity, oldMax = 0;
+  for (let i = w0; i < N; i++) {
+    const n = sizeOf(rowAt(period, i)); if (!n) continue;
+    nMin = Math.min(nMin, n); nMax = Math.max(nMax, n);
+    if (n < FEW) { if (fewWhy(i) === 'old') { fewOld++; oldMin = Math.min(oldMin, n); oldMax = Math.max(oldMax, n); } else fewFb++; }
+  }
   const mixed = nMax > 0 && nMin !== nMax;
   const bn = $('sxBasket');
-  if (bn) bn.textContent = nMax && nMin < FEW ? `この期間の${mixed ? '一部' : 'すべて'}は、2024年3月より前の為替レートを使います。その時期は ECB（欧州中央銀行）などの約30〜35通貨分しかレートが無いため、その部分は${nMin === nMax ? nMin : nMin + '〜' + nMax}通貨の中での順位になります（線の高さは「その日に比べた通貨の中での位置」）。カザフスタンテンゲ・ベトナムドン・中東の通貨など、その時期のレートが無い通貨は、その部分の線が途切れます。` : '';
+  if (bn) bn.textContent = (fewOld ? `この期間の${fewOld + fewFb === N - w0 ? 'すべて' : '一部'}は、2024年3月より前の為替レートを使います。その時期は ECB（欧州中央銀行）などの約30〜35通貨分しかレートが無いため、その部分は${oldMin === oldMax ? oldMin : oldMin + '〜' + oldMax}通貨の中での順位になります。カザフスタンテンゲ・ベトナムドン・中東の通貨など、その時期のレートが無い通貨は、その部分の線が途切れます。` : '') +
+    (fewFb ? `いつもの取り先から取れず、予備の取り先（ECB など・約30通貨）で埋めた日を使う部分が${fewFb}日分あり、その日は少ない通貨の中での順位です。` : '') +
+    (mixed ? '線の高さは「その日に比べた通貨の中での位置」です。' : '');
   const pts = c => { const out = []; for (let i = w0; i < N; i++) { const row = rowAt(period, i), r = rankOf(row, c); out.push(r == null ? null : {i, r, n: sizeOf(row)}); } return out; };
   const L = lines().map(l => Object.assign({}, l, {p: pts(l.i)}));
   const all = L.flatMap(l => l.p.filter(Boolean));
@@ -317,7 +328,7 @@ function table() {
   const row = rowAt(period, di), prev = di > 0 ? rowAt(period, di - 1) : null;
   if (!row) { $('sxTblNote').textContent = `${jd(S.dates[di])}は、${S.periods[period].label}の順位を計算できません（期間の始めと基準日が同じ日など）。`; $('sxTbl').querySelector('tbody').innerHTML = ''; return; }
   $('sxTblNote').textContent = `${jd(S.dates[di])}の時点で、${S.periods[period].label}の上がり下がりを比べた ${sizeOf(row)}通貨の順位。強さは、ほかの通貨すべてに対する上がり下がりの平均です。` +
-    (sizeOf(row) < FEW ? `期間の始めが2024年3月より前なので、その日に ECB（欧州中央銀行）などのレートがある${sizeOf(row)}通貨だけで比べています。` : '');
+    (sizeOf(row) < FEW ? (fewWhy(di) === 'old' ? `期間の始めが2024年3月より前なので、その日に ECB（欧州中央銀行）などのレートがある${sizeOf(row)}通貨だけで比べています。` : `期間の始めか基準日が、予備の取り先（ECB など）で埋めた日なので、${sizeOf(row)}通貨だけで比べています。`) : '');
   const it = S.currencies.map((c, i) => ({c, i, v: row[i]})).filter(o => o.v != null).sort((a, b) => b.v - a.v);
   const mx = Math.max(...it.map(o => Math.abs(o.v)), 0.01);
   $('sxTbl').querySelector('tbody').innerHTML = it.map(o => {
