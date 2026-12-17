@@ -263,6 +263,13 @@ a{color:var(--pos)}
 .dydays button{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.6;cursor:pointer}
 .dydays button[aria-current=true]{border-color:var(--ink);background:var(--soft)}
 .dydays b{white-space:nowrap;min-width:4.5em}
+.dynews{border:1px solid var(--rule);border-radius:10px;padding:4px 14px 2px;margin:0 0 14px;background:var(--soft)}
+.dynews .dysub{margin:10px 0 6px}
+.dynl{margin:0;padding-left:1.2em;font-size:14px;line-height:1.7}
+.dynl li{margin:2px 0}
+.dynl .src{font-size:12px;color:var(--sub);margin-left:4px;white-space:nowrap}
+.dynl .src a{color:inherit}
+.dynews .note{font-size:12px}
 /* 2026-12-16 通貨ペアの総当たり表 */
 .sxchk{font-size:14px;color:var(--sub);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .sxchk input{width:18px;height:18px;accent-color:var(--s1)}
@@ -457,6 +464,7 @@ a{color:var(--pos)}
 <h2 class="sec" id="dyHead">1日の動きの読み解き</h2>
 <p class="note" id="dyNote"></p>
 <p class="dyline" id="dyLine"></p>
+<div class="dynews" id="dyNews" hidden></div>
 <div class="sxgrid dysum" id="dySum"></div>
 <div class="dyleg" id="dyLeg"></div>
 <div class="dytw"><table class="dytbl" id="dyTbl"></table><div class="tip" id="dyTip"></div></div>

@@ -14,6 +14,7 @@ on:
   push:
     paths:
       - "reer/fetch_strength.py"
+      - "reer/fetch_reasons.js"
       - ".github/workflows/strength-daily.yml"
 
 permissions:
@@ -34,16 +35,30 @@ jobs:
         env:
           REFILL_DAYS: ${{ github.event.inputs.refill_days || '14' }}
         run: python3 reer/fetch_strength.py --refill-days "${REFILL_DAYS}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # 大きく動いた通貨の理由を、AI（Claude Haiku）にニュースを検索させて出典つきでまとめる（reer/fetch_reasons.js）。
+      # キー（Secrets の ANTHROPIC_API_KEY）が無いときと、ブランチへの push で動いたときは、API を呼ばずに終わる。
+      # 失敗しても為替レートの保存は続ける。
+      - name: ニュースの裏付けをつける
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.ANTHROPIC_API_KEY || '' }}
+        run: |
+          npm install --silent --no-save --no-package-lock --prefix /tmp/reasons @anthropic-ai/sdk@1.22.0
+          NODE_PATH=/tmp/reasons/node_modules node reer/fetch_reasons.js
       - name: 変わっていれば保存する
         run: |
-          if git diff --quiet -- reer/strength_rates.json; then
+          if [ -z "$(git status --porcelain -- reer/strength_rates.json reer/reasons.json)" ]; then
             echo "データに変化なし"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reer/strength_rates.json
-          git commit -m "strength: 為替レートを自動で取り足し $(date -u +%Y-%m-%d)"
+          if [ -f reer/reasons.json ]; then git add reer/reasons.json; fi
+          git commit -m "strength: 為替レートと理由を自動で取り足し $(date -u +%Y-%m-%d)"
           # 同じ時間帯に別の自動更新（reer-weekly）が保存していても重ならないよう、取り込んでから送る
           ok=0
           for i in 1 2 3; do
