@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#14181c;--sub:#5d6873;--rule:#dfe3e7;--soft:#f4f6f8;--hi:#ffd84a;--neg:#d64545;--pos:#257de0;
---s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#8e5bd9;--s8:#8d6e63;--bun:#d9962f;--meat:#6b3a1f;--leaf:#3fa34d}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#a682ef;--s8:#b08a78}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#a682ef;--s8:#b08a78}
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#8e5bd9;--s8:#8d6e63;--p1:#00b894;--p2:#f2a600;--p3:#ee7fac;--p4:#008a17;--p5:#6a4ce2;--p0:#aab3bb;--bun:#d9962f;--meat:#6b3a1f;--leaf:#3fa34d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#a682ef;--s8:#b08a78;--p1:#00a888;--p2:#d28e05;--p3:#e24d8b;--p4:#0aac23;--p5:#9887ef;--p0:#5f6b76}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14181c;--ink:#eef1f4;--sub:#9aa6b1;--rule:#2b333b;--soft:#1b2127;--neg:#eb6263;--pos:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#a682ef;--s8:#b08a78;--p1:#00a888;--p2:#d28e05;--p3:#e24d8b;--p4:#0aac23;--p5:#9887ef;--p0:#5f6b76}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(18px,3vw,40px);padding-inline:max(5vw,16px)}
@@ -233,6 +233,36 @@ a{color:var(--pos)}
 .sxcmp .x{border:0;background:none;color:var(--sub);font:inherit;font-size:15px;cursor:pointer;padding:2px 6px}
 .sxcmp .x:hover{color:var(--ink)}
 @media(max-width:1099px){.sxpin.pinned .sxcmp{display:none}}
+/* 2026-12-17 1日の動きの読み解き */
+.dyline{font-size:17px;font-weight:700;margin:6px 0 12px;line-height:1.6}
+.dysum{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dysum .sxc .v{font-size:17px;line-height:1.5}
+.dysum .sxc .n{line-height:1.5}
+.dyleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin:14px 0 4px}
+.dyleg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.dytw{overflow-x:auto;position:relative}
+.dytbl{font-size:14px;width:100%}
+.dytbl th{font-size:12px;cursor:default;padding:6px 6px}
+.dytbl td{padding:5px 6px}
+.dytbl td:first-child{white-space:normal;min-width:7em}
+.dytbl th:first-child,.dytbl td:first-child{text-align:left}
+.dytbl td.dybar{min-width:160px;line-height:0;text-align:center}
+.dytbl td .sxnm small{font-size:12px;color:var(--sub)}
+.dytbl th:nth-child(3){text-align:center}
+.dytbl td.why{white-space:nowrap;text-align:left}
+.dytbl td small{font-size:11px}
+.dytbl tr.me{background:color-mix(in srgb,var(--hi) 18%,var(--bg))}
+.dytbl tr.gap td{color:var(--sub);text-align:center;padding:2px;font-size:12px}
+.dytbl .sub{color:var(--sub)}
+.dytw .tip{white-space:nowrap;min-width:12em}
+.dyhow{margin:12px 0 0;font-size:14px}
+.dyhow summary{cursor:pointer;color:var(--sub);font-weight:700}
+.dyhow p{margin:8px 0}
+.dysub{font-size:16px;margin:24px 0 6px}
+.dydays{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.dydays button{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.6;cursor:pointer}
+.dydays button[aria-current=true]{border-color:var(--ink);background:var(--soft)}
+.dydays b{white-space:nowrap;min-width:4.5em}
 /* 2026-12-16 通貨ペアの総当たり表 */
 .sxchk{font-size:14px;color:var(--sub);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .sxchk input{width:18px;height:18px;accent-color:var(--s1)}
@@ -424,7 +454,18 @@ a{color:var(--pos)}
 <p class="src" id="sxMeta"></p>
 </aside>
 <div class="sxbody">
-<h2 class="sec">通貨ペアの総当たり表</h2>
+<h2 class="sec" id="dyHead">1日の動きの読み解き</h2>
+<p class="note" id="dyNote"></p>
+<p class="dyline" id="dyLine"></p>
+<div class="sxgrid dysum" id="dySum"></div>
+<div class="dyleg" id="dyLeg"></div>
+<div class="dytw"><table class="dytbl" id="dyTbl"></table><div class="tip" id="dyTip"></div></div>
+<div class="ctrl" style="margin-top:8px"><button type="button" class="sxbtn" id="dyMore" aria-pressed="false">全50通貨を見る</button></div>
+<details class="dyhow"><summary>読み方と計算のしかた</summary><div id="dyHow"></div></details>
+<h3 class="sec dysub">日ごとの読み解き（基準日から10営業日）</h3>
+<p class="note">押すと、その日を基準日にします（チャートや表もその日に合わせて変わります）。</p>
+<ol class="dydays" id="dyDays"></ol>
+<h2 class="sec" style="margin-top:32px">通貨ペアの総当たり表</h2>
 <p class="note" id="sxPmNote"></p>
 <div class="ctrl"><label class="sxchk"><input type="checkbox" id="sxPeg"> ドルやユーロに値段を固定している7通貨（香港ドルなど）も入れる</label></div>
 <div class="sxpmw"><div class="sxpm" id="sxPm"></div></div>

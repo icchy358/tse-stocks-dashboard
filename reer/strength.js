@@ -9,6 +9,8 @@
 const PERIODS = [['1W', '1週間', 7], ['1M', '1か月', 30], ['3M', '3か月', 91], ['6M', '6か月', 182], ['YTD', '年初来', null], ['1Y', '1年', 365], ['2Y', '2年', 730], ['3Y', '3年', 1095], ['4Y', '4年', 1461]];
 const SPAN_MAX = 1461; // 基準日として選べる範囲（約4年）。4年の期間を4年分見るには、レートは約8年分いる
 const DAY = 864e5;
+const FEW = 40; // これより通貨が少ない日は、ECB など（約30通貨）のレートしか無い日を使っている
+const CAPI_START = '2024-03-02'; // これより前の日は、約30〜35通貨のレートしか無い
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const addDays = (ds, k) => iso(Date.parse(ds + 'T00:00:00Z') + k * DAY);
 
@@ -41,7 +43,12 @@ function build(R) {
       return scores(map.get(s), map.get(d));
     })};
   }
-  return {currencies: C, meta: R.meta, dates, periods, latest: last};
+  // 1日の動き（前の営業日からの強さの変化）。読み解きの見積もりに過去1年分がいるので、レートのある全部の日で計算する
+  const cnt = r => r.reduce((a, x) => a + (x > 0 ? 1 : 0), 0);
+  const D = real.map((d, k) => k ? scores(map.get(real[k - 1]), map.get(d)) : null);
+  // いつもの取り先と予備の取り先（ECB など）が切り替わった日：取った時刻がずれるので、動きが大きく出ることがある
+  const mix = real.map((d, k) => k > 0 && d >= CAPI_START && (cnt(map.get(real[k - 1])) >= FEW) !== (cnt(map.get(d)) >= FEW));
+  return {currencies: C, meta: R.meta, dates, periods, latest: last, all: real, D, mix, pos: new Map(real.map((d, k) => [d, k]))};
 }
 const rankOf = (row, i) => { if (!row || row[i] == null) return null; let r = 1; for (const x of row) if (x != null && x > row[i]) r++; return r; };
 const sizeOf = row => row ? row.reduce((a, x) => a + (x != null ? 1 : 0), 0) : 0;
@@ -54,7 +61,92 @@ function diagnose(row, fi, ri) {
   const vs = (Math.exp((Math.log(1 + row[fi] / 100) - Math.log(1 + row[ri] / 100)) * (n - 1) / n) - 1) * 100;
   return {v, tr, rr, n, pct: row[fi], ref: row[ri], vs};
 }
-if (typeof module !== 'undefined') { module.exports = {scores, build, rankOf, sizeOf, diagnose, PERIODS}; return; }
+
+/* ---------- 1日の動きの読み解き ---------- */
+// 1日の動き（強さの変化）を「ドルにつられた分」「市場の空気の分」（あれば「米国の金利」「原油」の分）「同じ地域でそろった分」「その国だけの分」に分ける。
+// 分け方は、過去1年（約250営業日）に、その通貨がそれぞれとどれだけ一緒に動いたか（最小二乗法）から見積もった目安で、原因を確かめたものではない。
+const AREAS = [['欧州', 'EUR GBP CHF SEK NOK ISK PLN CZK HUF RON'], ['アジア・太平洋', 'JPY CNY KRW TWD SGD THB MYR IDR PHP INR VND PKR BDT AUD NZD'],
+  ['米州', 'USD CAD MXN BRL CLP COP PEN ARS'], ['中東・アフリカなど', 'ILS TRY KWD EGP NGN MAD ZAR RUB UAH KZT']];
+// 市場の空気：資源国・新興国などの通貨の平均 − 円・スイスフランの平均。不安が強い日はマイナス、リスクを取る日はプラスになりやすい
+const RISK_ON = 'AUD NZD CAD NOK SEK ZAR MXN BRL CLP COP KRW PLN HUF'.split(' '), SAFE = ['JPY', 'CHF'];
+const AW = 250, ACAP = 3, AMIN = 60; // 見積もりに使う日数・1日にこれ（%）より大きく動いた日は外す・見積もりに要る最少の日数
+function solve(A, b) { // 小さな連立方程式（ガウスの消去法）
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-12) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let q = c; q <= n; q++) M[r][q] -= f * M[c][q]; }
+  }
+  return M.map((r, i) => r[n] / r[i]);
+}
+function ols(X, y) { // 切片なしの最小二乗法。X：日ごとの説明の値の並び
+  const p = X.length ? X[0].length : 0; if (!p) return null;
+  const A = Array.from({length: p}, () => new Array(p).fill(0)), b = new Array(p).fill(0); let m = 0;
+  for (let k = 0; k < y.length; k++) { const x = X[k]; if (!x) continue; m++; for (let a = 0; a < p; a++) { b[a] += x[a] * y[k]; for (let c = 0; c < p; c++) A[a][c] += x[a] * x[c]; } }
+  return m >= AMIN ? solve(A, b) : null;
+}
+// M（なくてもよい）：{名前: {v: S.all にそろえた日ごとの値, cap: これより大きい日は見積もりから外す}}
+function analyzer(S, M) {
+  const C = S.currencies, n = C.length, ix = c => C.indexOf(c), U = ix('USD'), D = S.D;
+  const peg = C.map(c => S.meta[c] && S.meta[c].peg ? ix(S.meta[c].peg) : -1);
+  const area = new Array(n).fill(-1); AREAS.forEach(([, s], a) => s.split(' ').forEach(c => { if (ix(c) >= 0) area[ix(c)] = a; }));
+  const on = RISK_ON.map(ix).filter(i => i >= 0), safe = SAFE.map(ix).filter(i => i >= 0);
+  const MK = M ? Object.keys(M) : [];
+  const risk = (row, j) => { let a = 0, na = 0, b = 0, nb = 0;
+    for (const k of on) if (k !== j && row[k] != null) { a += row[k]; na++; }
+    for (const k of safe) if (k !== j && row[k] != null) { b += row[k]; nb++; }
+    return na && nb ? a / na - b / nb : null; };
+  const okv = v => v != null && Math.abs(v) <= ACAP;
+  const cache = new Map();
+  function at(t) {
+    if (cache.has(t)) return cache.get(t);
+    const row = D[t]; if (!row) return null;
+    const ks = []; for (let k = Math.max(1, t - AW); k < t; k++) if (D[k] && !S.mix[k]) ks.push(k);
+    const mk = MK.filter(m => M[m].v[t] != null);
+    const fac = (k, j) => { // その日の説明の値（そろわない日は null）。見積もりに使う日は、大きすぎる値の日も外す
+      const cap = k !== t, f = [], ok = (v, c) => v != null && (!cap || Math.abs(v) <= c);
+      if (j !== U) { if (!ok(D[k][U], ACAP)) return null; f.push(D[k][U]); }
+      const r = risk(D[k], j); if (!ok(r, ACAP)) return null; f.push(r);
+      for (const m of mk) { const v = M[m].v[k]; if (!ok(v, M[m].cap)) return null; f.push(v); }
+      return f; };
+    const keys = j => [...(j !== U ? ['usd'] : []), 'risk', ...mk];
+    const B = C.map((c, j) => peg[j] >= 0 ? null : (() => { const X = [], y = []; for (const k of ks) { if (!okv(D[k][j])) continue; const f = fac(k, j); if (f) { X.push(f); y.push(D[k][j]); } } return ols(X, y); })());
+    const e1 = (k, j) => { const s = D[k][j]; if (s == null) return null; if (!B[j]) return s; const f = fac(k, j); return f ? s - f.reduce((a, v, q) => a + v * B[j][q], 0) : null; };
+    const E = new Map(), AS = new Map();
+    for (const k of [...ks, t]) { const e = C.map((c, j) => peg[j] >= 0 ? null : e1(k, j)), sm = AREAS.map(() => [0, 0]);
+      e.forEach((v, j) => { if (okv(v) && area[j] >= 0) { sm[area[j]][0] += v; sm[area[j]][1]++; } }); E.set(k, e); AS.set(k, sm); }
+    const regF = (k, j) => { if (area[j] < 0) return null; const [s0, m0] = AS.get(k)[area[j]], e = E.get(k)[j], inc = okv(e); const m = m0 - (inc ? 1 : 0); return m >= 2 ? (s0 - (inc ? e : 0)) / m : null; };
+    const histBig = (vals, v) => vals.length >= AMIN ? vals.filter(x => x >= Math.abs(v)).length / vals.length : null;
+    const rows = C.map((c, j) => {
+      const s = row[j]; if (s == null) return null;
+      const big = histBig(ks.map(k => D[k][j]).filter(v => v != null).map(Math.abs), s);
+      let st = 0; if (s !== 0) for (let k = t; k > 0 && D[k] && D[k][j] != null && Math.sign(D[k][j]) === Math.sign(s); k--) st++;
+      const out = {i: j, s, big, streak: st, peg: peg[j], parts: null, top: null};
+      if (peg[j] >= 0) { out.top = 'peg'; return out; }
+      const f = B[j] ? fac(t, j) : null;
+      if (!f) { out.top = 'none'; return out; }
+      const parts = {}; keys(j).forEach((nm, q) => { parts[nm] = f[q] * B[j][q]; });
+      const bG = ols(...(() => { const X = [], y = []; for (const k of ks) { const g = regF(k, j), e = E.get(k)[j]; if (okv(g) && okv(e)) { X.push([g]); y.push(e); } } return [X, y]; })());
+      const g = regF(t, j); parts.area = bG && g != null ? bG[0] * g : 0;
+      parts.own = s - Object.values(parts).reduce((a, v) => a + v, 0);
+      out.parts = parts;
+      if (big != null && big > 0.5) out.top = 'small';
+      else { let best = null; for (const [nm, v] of Object.entries(parts)) if (Math.sign(v) === Math.sign(s) && (best == null || Math.abs(v) > Math.abs(parts[best]))) best = nm; out.top = best || 'own'; }
+      return out;
+    });
+    const rAll = risk(row, -1);
+    const areas = AREAS.map(([name], a) => { const m = rows.filter(r => r && r.peg < 0 && area[r.i] === a);
+      if (m.length < 3) return {name, n: m.length, avg: null};
+      const avg = m.reduce((x, r) => x + r.s, 0) / m.length, avgAt = k => { const v = C.map((c, j) => j).filter(j => peg[j] < 0 && area[j] === a && D[k][j] != null).map(j => D[k][j]); return v.length >= 3 ? Math.abs(v.reduce((x, y) => x + y, 0) / v.length) : null; };
+      return {name, n: m.length, avg, up: m.filter(r => r.s > 0).length, dn: m.filter(r => r.s < 0).length, big: histBig(ks.map(avgAt).filter(v => v != null), avg)}; });
+    const res = {t, date: S.all[t], prev: S.all[t - 1], mix: !!S.mix[t], n: rows.filter(Boolean).length, mk, rows, areas,
+      risk: rAll, riskBig: rAll == null ? null : histBig(ks.map(k => risk(D[k], -1)).filter(v => v != null).map(Math.abs), rAll)};
+    cache.set(t, res); return res;
+  }
+  return {at, area, AREAS};
+}
+if (typeof module !== 'undefined') { module.exports = {scores, build, rankOf, sizeOf, diagnose, PERIODS, analyzer}; return; }
 
 /* ---------- 画面 ---------- */
 const $ = id => document.getElementById(id);
@@ -162,8 +254,6 @@ function win() {
   if (di < w0) w0 = di;
   return {w0, N};
 }
-const FEW = 40; // これより通貨が少ない日は、ECB など（約30通貨）のレートしか無い日を使っている
-const CAPI_START = '2024-03-02'; // これより前の日は、約30〜35通貨のレートしか無い
 // 通貨が少ない理由：期間の始めが2024年3月より前（old）か、予備の取り先で埋めた日（fallback。例：2026-12-03）を使っている
 const fewWhy = i => { const s = S.periods[period].start[i]; return s && s < CAPI_START ? 'old' : 'fallback'; };
 function chart() {
@@ -349,6 +439,103 @@ function summary() {
   el.innerHTML = `<h3>毎日の強弱（世界通貨強弱ランキング）</h3><p class="sumv"><span>1週間 <b class="num">${w.r ?? '–'}位</b></span><span>1か月 <b class="num">${m.r ?? '–'}位</b></span><span>1年 <b class="num">${y.r ?? '–'}位</b></span><small>${y.n}通貨中</small></p>` +
     `<p>1年で見ると：<b>${d ? H0[d.v] : '–'}</b>。円の強さ ${fmt(y.p)}、ドルは ${d ? d.rr + '位' : '–'}。</p><p class="sumsrc">為替レート ${jd(S.latest)} の分まで。毎朝自動で取り足し。</p>`;
 }
+/* ---------- 1日の動きの読み解き（画面） ---------- */
+// 内訳の名前と色。並びの順に、帯の中で左から右へ積む（色はとなり同士が見分けやすい順に検査済み）
+const PART = {usd: ['ドルにつられて', '--p1'], risk: ['市場の空気', '--p2'], rate: ['米国の金利', '--p3'], oil: ['原油', '--p4'], area: ['地域そろって', '--p5'], own: ['その国だけ', '--p0']};
+const PORDER = ['usd', 'risk', 'rate', 'oil', 'area', 'own'];
+let AN = null, dyAll = false;
+const pctTop = b => `1年で上位${Math.max(1, Math.round(b * 100))}%`;
+const topText = r => r.top === 'peg' ? `固定相手（${sn(r.peg)}）と同じ` : r.top === 'small' ? 'ふだんより小さい動き' : r.top === 'none' ? '内訳なし（1年分のデータが無い）' : PART[r.top][0];
+function airText(a, short) {
+  if (a.risk == null || a.riskBig == null) return null;
+  if (a.riskBig > 0.2) return short ? null : '落ち着いていた';
+  const big = a.riskBig <= 0.05 ? (short ? '（1年でも指折り）' : '（1年でも指折りの大きさ）') : '';
+  return (a.risk < 0 ? '不安が強まり、円・スイスフランが買われた' : 'リスクを取る動きで、資源国・新興国の通貨が買われた') + big;
+}
+const areaHits = a => a.areas.filter(x => x.avg != null && x.big != null && x.big <= 0.2 && Math.max(x.up, x.dn) / x.n >= 0.7);
+const ownHits = a => a.rows.filter(r => r && r.top === 'own' && r.big != null && r.big <= 0.1).sort((x, y) => Math.abs(y.parts.own) - Math.abs(x.parts.own)).slice(0, 3);
+function dayText(a) { // その日の動きを1〜3文にまとめる
+  const out = [], air = airText(a, true), u = a.rows[UI];
+  if (air) out.push(air);
+  if (u && u.big != null && u.big <= 0.2) out.push(`ドルが大きく${u.s > 0 ? '上げ' : '下げ'}（${fmt(u.s)}）`);
+  for (const x of areaHits(a)) out.push(`${x.name}の通貨がそろって${x.avg > 0 ? '上げ' : '下げ'}`);
+  const own = ownHits(a);
+  if (own.length) out.push('その国だけの大きな動き：' + own.map(r => `${sn(r.i)}（${r.s > 0 ? '上げ' : '下げ'}）`).join('、'));
+  const txt = out.length ? out.join('。') + '。' : '目立った動きの少ない日。';
+  return a.mix ? '（取り先が切り替わった日なので参考程度）' + txt : txt;
+}
+function dyBar(r, sc) { // 内訳の帯：右へ伸びるのが上げの分、左へ伸びるのが下げの分。帯の間は2pxあける
+  const W = 150, H = 14, c = W / 2, g = 2;
+  if (!r.parts) { const w = Math.min(c, Math.abs(r.s) / sc * c); return `<svg width="${W}" height="${H}" aria-hidden="true"><line x1="${c}" x2="${c}" y1="0" y2="${H}" stroke="var(--rule)"/><rect x="${r.s >= 0 ? c : c - w}" y="3" width="${Math.max(0, w)}" height="${H - 6}" rx="3" fill="var(--rule)"/></svg>`; }
+  let pos = c, neg = c, seg = '';
+  for (const k of PORDER) { const v = r.parts[k]; if (v == null) continue; const w = Math.abs(v) / sc * c; if (w < 0.5) continue;
+    const x = v >= 0 ? pos : neg - w, ww = Math.max(0.5, w - g); seg += `<rect x="${(v >= 0 ? x : x + g).toFixed(1)}" y="1" width="${ww.toFixed(1)}" height="${H - 2}" rx="${Math.min(3, ww / 2).toFixed(1)}" fill="var(${PART[k][1]})"/>`;
+    if (v >= 0) pos += w; else neg -= w; }
+  return `<svg width="${W}" height="${H}" aria-hidden="true">${seg}<line x1="${c}" x2="${c}" y1="0" y2="${H}" stroke="var(--sub)"/></svg>`;
+}
+function dayView() {
+  const box = $('dyTbl'); if (!box || !AN) return;
+  const t = S.pos.get(S.dates[di]), a = t == null ? null : AN.at(t);
+  if (!a) { $('dyNote').textContent = 'この日は1日の動きを計算できません。'; ['dyLine', 'dySum', 'dyLeg', 'dyDays'].forEach(id => { $(id).innerHTML = ''; }); box.innerHTML = ''; return; }
+  $('dyHead').textContent = `1日の動きの読み解き（${md(a.date)}）`;
+  $('dyNote').textContent = `${jd(a.prev)}から${jd(a.date)}までの1日で、${a.n}通貨それぞれの強さがどう動いたか。内訳は、過去1年の動き方から見積もった目安で、原因を確かめたものではありません。` +
+    (a.mix ? 'この日は、いつもの取り先と予備の取り先（ECB など）が切り替わった日なので、レートを取った時刻がずれ、動きが大きく出ることがあります。' : '') +
+    (a.n < FEW ? `この日は${a.date < CAPI_START ? '2024年3月より前なので' : '予備の取り先で埋めた日なので'}、${a.n}通貨だけで比べています。` : '');
+  $('dyLine').textContent = dayText(a);
+  const u = a.rows[UI], ah = areaHits(a), own = ownHits(a);
+  const card = (k, v, n) => `<div class="sxc"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+  const airShort = a.riskBig == null ? '–' : a.riskBig > 0.2 ? '落ち着いていた' : (a.risk < 0 ? '不安が強まった' : 'リスクを取る動き') + (a.riskBig <= 0.05 ? '（指折り）' : '');
+  const sgn = v => v > 0 ? '↑' : '↓';
+  $('dySum').innerHTML =
+    card('市場の空気', esc(airShort), a.risk == null ? '' : `資源国・新興国の通貨と、円・スイスフランの差 ${fmt(a.risk)}${a.riskBig != null && a.riskBig <= 0.5 ? '（' + pctTop(a.riskBig) + 'の大きさ）' : ''}`) +
+    card('ドルの1日の動き', u ? `<span class="num ${u.s < 0 ? 'neg' : ''}">${fmt(u.s)}</span>` : '–', u && u.big != null ? (u.big <= 0.5 ? pctTop(u.big) + 'の大きさ' : 'ふだんより小さい動き') : '') +
+    card('地域でそろった動き', ah.length ? ah.map(x => `${esc(x.name)}${sgn(x.avg)}`).join('・') : '目立たず',
+      a.areas.filter(x => x.avg != null).map(x => `${esc(x.name)} ${fmt(x.avg)}（${x.n}通貨中 上げ${x.up}）`).join('<br>')) +
+    card('その国だけの大きな動き', own.length ? own.map(r => `${S.currencies[r.i]}${sgn(r.s)}`).join('・') : 'なし',
+      own.length ? own.map(r => `${esc(sn(r.i))} ${fmt(r.s)}（うち、その国だけ ${fmt(r.parts.own)}）`).join('<br>') : '1年で上位10%に入る大きさの、その国だけの動きはありません');
+  const used = PORDER.filter(k => a.rows.some(r => r && r.parts && r.parts[k] != null));
+  $('dyLeg').innerHTML = used.map(k => `<span><i style="background:var(${PART[k][1]})"></i>${PART[k][0]}</span>`).join('') + '<span>帯は、右が上げの分・左が下げの分。マウスを置くと数字が出ます</span>';
+  let rows = a.rows.filter(Boolean).sort((x, y) => y.s - x.s);
+  const sc = Math.max(0.05, ...rows.map(r => r.parts ? Math.max(...[1, -1].map(sg => Object.values(r.parts).filter(v => v * sg > 0).reduce((q, v) => q + Math.abs(v), 0))) : Math.abs(r.s)));
+  const keep = new Set([FI, RI]), N = rows.length;
+  const show = dyAll ? rows : rows.filter((r, k) => k < 5 || k >= N - 5 || keep.has(r.i));
+  let prevK = -1, body = '';
+  for (const r of show) {
+    const k = rows.indexOf(r);
+    if (prevK >= 0 && k > prevK + 1) body += `<tr class="gap"><td colspan="5">…（${k - prevK - 1}通貨）</td></tr>`;
+    prevK = k;
+    const peg = S.meta[S.currencies[r.i]].peg;
+    body += `<tr data-i="${r.i}" class="${r.i === FI ? 'me' : ''}"><td><button type="button" class="sxnm" data-main="${r.i}" title="${esc(sn(r.i))}を「見る通貨」にする"><b>${S.currencies[r.i]}</b> <small>${esc(sn(r.i))}</small></button>${peg ? `<small class="sub"> 固定：${peg}</small>` : ''}</td>` +
+      `<td class="num ${r.s < 0 ? 'neg' : ''}">${fmt(r.s)}</td><td class="dybar">${dyBar(r, sc)}</td><td class="why">${esc(topText(r))}</td>` +
+      `<td class="sub">${r.big != null && r.big <= 0.5 ? `上位${Math.max(1, Math.round(r.big * 100))}%` : '–'}</td></tr>`;
+  }
+  box.innerHTML = `<thead><tr><th>通貨</th><th>1日の動き</th><th>内訳</th><th>いちばん大きい分</th><th title="過去1年の1日の動きの中で、この大きさ以上だった日の割合">大きさ</th></tr></thead><tbody>${body}</tbody>`;
+  $('dyMore').textContent = dyAll ? '上下5通貨だけにする' : `全${N}通貨を見る`; $('dyMore').setAttribute('aria-pressed', dyAll);
+  // 日ごとの読み解き：基準日から10営業日さかのぼる。押すとその日を基準日にする
+  const li = [];
+  for (let k = di; k >= Math.max(0, di - 9); k--) { const tk = S.pos.get(S.dates[k]), ak = tk == null ? null : AN.at(tk); if (!ak) continue;
+    li.push(`<li><button type="button" data-day="${k}" aria-current="${k === di}"><b>${md(ak.date)}</b><span>${esc(dayText(ak))}</span></button></li>`); }
+  $('dyDays').innerHTML = li.join('');
+}
+function dyTipAt(e) {
+  const tip = $('dyTip'), tr = e.target.closest('#dyTbl tr[data-i]');
+  if (!tr || !AN) { tip.style.display = 'none'; return; }
+  const a = AN.at(S.pos.get(S.dates[di])), r = a && a.rows[+tr.dataset.i]; if (!r) { tip.style.display = 'none'; return; }
+  const lines = r.parts ? PORDER.filter(k => r.parts[k] != null).map(k => `<div class="r"><i style="background:var(${PART[k][1]})"></i>${PART[k][0]}<b>${fmt(r.parts[k])}</b></div>`).join('') : `<div class="r">${esc(topText(r))}</div>`;
+  const more = [r.big != null ? `過去1年の1日の動きで${pctTop(r.big).replace('1年で', '')}の大きさ` : '', r.streak >= 2 ? `${r.streak}日続けて${r.s > 0 ? '上げ' : '下げ'}` : ''].filter(Boolean).join('・');
+  tip.innerHTML = `<div><b style="margin:0;padding:0">${esc(sn(r.i))}　${fmt(r.s)}</b></div>${lines}${more ? `<div style="color:var(--sub);font-size:12px;margin-top:4px">${more}</div>` : ''}`;
+  const wrap = tip.parentElement.getBoundingClientRect(); tip.style.display = 'block';
+  const x = Math.min(e.clientX - wrap.left + 14, wrap.width - tip.offsetWidth - 4); tip.style.left = Math.max(0, x) + 'px'; tip.style.top = (e.clientY - wrap.top + 14) + 'px';
+}
+function dyHowHtml() {
+  const area = AREAS.map(([nm, cs]) => `${nm}：${cs.split(' ').filter(c => S.meta[c]).map(c => esc(sn(S.currencies.indexOf(c)))).join('・')}`).join('<br>');
+  return `<p><b>1日の動き</b>：その通貨の「強さ」（ほかの通貨すべてに対する上がり下がりの平均）の、前の営業日からの変化です。</p>
+<p><b>ドルにつられて</b>：その通貨がふだんドルとどれだけ一緒に動くか × その日のドルの動き。新興国の通貨の多くは、ドルに合わせて動くよう国が管理しています。</p>
+<p><b>市場の空気</b>：資源国・新興国などの通貨（${RISK_ON.map(c => esc(sn(S.currencies.indexOf(c)))).join('・')}）の平均から、円・スイスフランの平均を引いた値。不安が強い日はマイナス（円・スイスフランが買われる）、リスクを取る日はプラスになりやすい。その通貨がふだんこれとどれだけ一緒に動くか × その日の値です。</p>
+<p><b>地域そろって</b>：ドルと市場の空気の分を除いたあと、同じ地域のほかの通貨がそろって動いた分。<br>${area}</p>
+<p><b>その国だけ</b>：残りの分。金利や物価の発表、中央銀行、政治など、その国の事情が考えられますが、何があったかまではこのページでは分かりません。</p>
+<p><b>見積もり方</b>：基準日の前の約250営業日（約1年）の動きから、最小二乗法で「ふだんどれだけ一緒に動くか」を求めています。1日に3%を超えて動いた日と、取り先が切り替わった日は見積もりから外しています。ドルやユーロに値段を固定している7通貨は、固定相手と同じ動きなので内訳を出しません。直近1年で試すと、1日の動きのおよそ8割は「その国だけ」に入ります。</p>`;
+}
 function render() {
   document.querySelectorAll('#sxPer button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === period));
   document.querySelectorAll('#sxGran button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === gran));
@@ -356,7 +543,7 @@ function render() {
   $('sxDate').value = S.dates[di]; $('sxSlider').value = di; $('sxCur').textContent = jd(S.dates[di]);
   $('sxPrev').disabled = di <= 0; $('sxNext').disabled = di >= S.dates.length - 1;
   $('sxMain').value = S.currencies[FI]; $('sxRef').value = S.currencies[RI]; $('sxReset').disabled = isDefault();
-  verdict(); deltas(); legend(); chart(); pairmap(); matrix(); table();
+  verdict(); deltas(); legend(); chart(); dayView(); pairmap(); matrix(); table();
 }
 const room = () => { while ((showM ? 1 : 0) + (showR ? 1 : 0) + EX.length > MAXLINES) EX.shift(); };
 function setShow(k, on) { if (k === 'm') showM = on; else showR = on; room(); render(); }
@@ -384,6 +571,11 @@ function toggle(i) {
 }
 function start(R) {
   S = build(R); JI = S.currencies.indexOf('JPY'); UI = S.currencies.indexOf('USD'); FI = JI; RI = UI; di = S.dates.length - 1;
+  AN = analyzer(S, null);
+  $('dyMore').onclick = () => { dyAll = !dyAll; dayView(); };
+  $('dyDays').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { di = +b.dataset.day; render(); } });
+  $('dyTbl').addEventListener('mousemove', dyTipAt); $('dyTbl').addEventListener('mouseleave', () => { $('dyTip').style.display = 'none'; });
+  $('dyHow').innerHTML = dyHowHtml();
   const opts = S.currencies.map(c => `<option value="${c}">${c} ${esc(S.meta[c].name)}</option>`).join('');
   $('sxMain').innerHTML = opts; $('sxRef').innerHTML = opts;
   $('sxMain').onchange = e => setMain(S.currencies.indexOf(e.target.value));
