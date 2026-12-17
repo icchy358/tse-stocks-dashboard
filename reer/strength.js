@@ -6,7 +6,8 @@
  */
 (function () {
 'use strict';
-const PERIODS = [['1W', '1週間', 7], ['1M', '1か月', 30], ['3M', '3か月', 91], ['6M', '6か月', 182], ['YTD', '年初来', null], ['1Y', '1年', 365]];
+const PERIODS = [['1W', '1週間', 7], ['1M', '1か月', 30], ['3M', '3か月', 91], ['6M', '6か月', 182], ['YTD', '年初来', null], ['1Y', '1年', 365], ['2Y', '2年', 730], ['3Y', '3年', 1095], ['4Y', '4年', 1461]];
+const SPAN_MAX = 1461; // 基準日として選べる範囲（約4年）。4年の期間を4年分見るには、レートは約8年分いる
 const DAY = 864e5;
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const addDays = (ds, k) => iso(Date.parse(ds + 'T00:00:00Z') + k * DAY);
@@ -29,7 +30,7 @@ function build(R) {
   const map = new Map(real.map(d => [d, R.days[d]]));
   const onOrBefore = ds => { for (let i = 0; i <= 10; i++) { const d = addDays(ds, -i); if (map.has(d)) return d; } return null; };
   const last = real[real.length - 1];
-  const dates = real.filter(d => d >= addDays(last, -365));
+  const dates = real.filter(d => d >= addDays(last, -SPAN_MAX));
   const periods = {};
   for (const [k, label, days] of PERIODS) {
     periods[k] = {label, pct: dates.map(d => {
@@ -151,41 +152,58 @@ function cmp() {
     `<div class="tw"><table><thead><tr><th>通貨</th><th>順位</th><th>強さ</th><th>1週間前から</th><th>1か月前から</th><th title="${esc(M)}で見たときの、その通貨の値段の動き">対${esc(M)}</th><th></th></tr></thead><tbody>${body}</tbody></table></div>` +
     `<p class="sub">順位は${n}通貨中。「対${esc(M)}」は、その通貨の値段が${esc(M)}で見てどれだけ動いたか（＋なら${esc(M)}に対して高くなった）。通貨の名前を押すと「見る通貨」になります。</p>`;
 }
+// チャートの横幅：1年までの期間は1年分、2〜4年の期間はその長さ分。基準日がそれより前なら、基準日まで広げる
+const spanDays = () => { const p = PERIODS.find(x => x[0] === period); return Math.max(365, p && p[2] ? p[2] : 0); };
+function win() {
+  const N = S.dates.length;
+  let w0 = Math.max(0, idxOnOrBefore(addDays(S.dates[N - 1], -spanDays())));
+  if (di < w0) w0 = di;
+  return {w0, N};
+}
+const FEW = 40; // これより通貨が少ない日は、ECB（約30通貨）しかない時期を含む
 function chart() {
   cmp();
   const box = $('sxFig'), W = box.clientWidth, H = box.clientHeight;
   if (!W) return;
-  const mL = 46, mR = 12, mT = 12, mB = 28, N = S.dates.length;
-  const pts = c => S.dates.map((_, i) => { const row = rowAt(period, i); return {i, r: rankOf(row, c), n: sizeOf(row)}; }).filter(p => p.r != null);
+  const mL = 52, mR = 12, mT = 12, mB = 28, {w0, N} = win(), M = N - 1 - w0;
+  // 各日の「比べた通貨の数」。2024年3月より前のレートを使う日は約30通貨になる
+  let nMin = Infinity, nMax = 0;
+  for (let i = w0; i < N; i++) { const n = sizeOf(rowAt(period, i)); if (n) { nMin = Math.min(nMin, n); nMax = Math.max(nMax, n); } }
+  const mixed = nMax > 0 && nMin !== nMax;
+  const bn = $('sxBasket');
+  if (bn) bn.textContent = nMax && nMin < FEW ? `この期間の${mixed ? '一部' : 'すべて'}は、2024年3月より前の為替レートを使います。その時期は ECB（欧州中央銀行）の約30通貨分しかレートが無いため、${nMin}通貨の中での順位になります（線の高さは「その日に比べた通貨の中での位置」）。台湾ドル・カザフスタンテンゲなど ECB に無い通貨は、その部分の線が途切れます。` : '';
+  const pts = c => { const out = []; for (let i = w0; i < N; i++) { const row = rowAt(period, i), r = rankOf(row, c); out.push(r == null ? null : {i, r, n: sizeOf(row)}); } return out; };
   const L = lines().map(l => Object.assign({}, l, {p: pts(l.i)}));
-  const all = L.flatMap(l => l.p);
+  const all = L.flatMap(l => l.p.filter(Boolean));
   if (all.length < 2) { box.innerHTML = `<p class="note" style="padding:24px 8px">${L.length ? 'この期間は順位を計算できません。' : 'チャートに出す通貨がありません。凡例の「＋」か、ランキングの「＋ 表示」で足してください。'}</p>`; return; }
-  const maxN = Math.max(...all.map(p => p.n));
-  const x = i => mL + (W - mL - mR) * i / Math.max(1, N - 1), y = r => mT + (H - mT - mB) * (r - 1) / Math.max(1, maxN - 1);
-  const path = p => p.map((q, k) => `${k ? 'L' : 'M'}${x(q.i).toFixed(1)},${y(q.r).toFixed(1)}`).join('');
-  const grid = [1, Math.round(maxN / 2), maxN].map(r => `<line x1="${mL}" y1="${y(r)}" x2="${W - mR}" y2="${y(r)}" stroke="var(--rule)"/><text x="${mL - 8}" y="${y(r) + 4}" text-anchor="end" font-size="12" fill="var(--sub)">${r}位</text>`).join('');
-  const ticks = [0, Math.floor((N - 1) / 2), N - 1].map((i, k) => `<text x="${x(i)}" y="${H - 8}" text-anchor="${['start', 'middle', 'end'][k]}" font-size="12" fill="var(--sub)">${jd(S.dates[i])}</text>`).join('');
+  const x = i => mL + (W - mL - mR) * (i - w0) / Math.max(1, M);
+  // 高さは「その日の通貨の数の中での位置」。通貨の数がいつも同じなら、これまでどおり順位そのもの
+  const yf = f => mT + (H - mT - mB) * f, y = p => yf((p.r - 1) / Math.max(1, p.n - 1));
+  const path = arr => { let d = '', pen = false; for (const q of arr) { if (!q) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${x(q.i).toFixed(1)},${y(q).toFixed(1)}`; pen = true; } return d; };
+  const gl = mixed ? [[0, '1位'], [.5, '真ん中'], [1, '最下位']] : [1, Math.round(nMax / 2), nMax].map(r => [(r - 1) / Math.max(1, nMax - 1), r + '位']);
+  const grid = gl.map(([f, t]) => `<line x1="${mL}" y1="${yf(f)}" x2="${W - mR}" y2="${yf(f)}" stroke="var(--rule)"/><text x="${mL - 8}" y="${yf(f) + 4}" text-anchor="end" font-size="12" fill="var(--sub)">${t}</text>`).join('');
+  const ticks = [w0, Math.floor((w0 + N - 1) / 2), N - 1].map((i, k) => `<text x="${x(i)}" y="${H - 8}" text-anchor="${['start', 'middle', 'end'][k]}" font-size="12" fill="var(--sub)">${jd(S.dates[i])}</text>`).join('');
   // 足した線を先に、見る通貨を一番上に描く
   const order = L.filter(l => !l.key).concat(L.filter(l => l.key === 'r'), L.filter(l => l.key === 'm'));
-  const paths = order.filter(l => l.p.length >= 2).map(l => `<path d="${path(l.p)}" fill="none" stroke="var(${l.col})" stroke-width="${l.w}" stroke-linejoin="round"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}/>`).join('');
-  const dots = order.map(l => { const h = l.p.find(p => p.i === di); return h ? `<circle cx="${x(h.i)}" cy="${y(h.r)}" r="${l.role === '見る通貨' ? 5 : 3.5}" fill="var(${l.col})"/>` : ''; }).join('');
-  const hv = hoverI != null ? `<line x1="${x(hoverI)}" y1="${mT}" x2="${x(hoverI)}" y2="${H - mB}" stroke="var(--sub)" stroke-width="1"/>` : '';
+  const paths = order.map(l => `<path d="${path(l.p)}" fill="none" stroke="var(${l.col})" stroke-width="${l.w}" stroke-linejoin="round"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}/>`).join('');
+  const dots = order.map(l => { const h = l.p[di - w0]; return h ? `<circle cx="${x(h.i)}" cy="${y(h)}" r="${l.role === '見る通貨' ? 5 : 3.5}" fill="var(${l.col})"/>` : ''; }).join('');
+  const hv = hoverI != null && hoverI >= w0 ? `<line x1="${x(hoverI)}" y1="${mT}" x2="${x(hoverI)}" y2="${H - mB}" stroke="var(--sub)" stroke-width="1"/>` : '';
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(lines().map(l => sn(l.i)).join('・'))}の順位の動き">${grid}${ticks}${paths}` +
     `<line x1="${x(di)}" y1="${mT}" x2="${x(di)}" y2="${H - mB}" stroke="var(--ink)" stroke-dasharray="3 3"/>${hv}${dots}</svg><div class="tip" id="sxTip"></div>`;
   const tip = $('sxTip');
-  if (hoverI != null) {
-    const row = rowAt(period, hoverI);
+  if (hoverI != null && hoverI >= w0) {
+    const row = rowAt(period, hoverI), n = sizeOf(row);
     const rs = L.map(l => ({l, r: rankOf(row, l.i), v: row ? row[l.i] : null})).sort((a, b) => (a.r ?? 999) - (b.r ?? 999));
-    tip.innerHTML = `<div><b style="margin:0;padding:0">${jd(S.dates[hoverI])}</b></div>` + rs.map(o => `<div class="r"><i style="background:var(${o.l.col})"></i>${esc(sn(o.l.i))}<b>${o.r == null ? '–' : o.r + '位'}　${fmt(o.v)}</b></div>`).join('') + '<div style="color:var(--sub);font-size:12px;margin-top:4px">押すと、この日を基準日にします</div>';
+    tip.innerHTML = `<div><b style="margin:0;padding:0">${jd(S.dates[hoverI])}</b>${n && n < FEW ? `<span style="color:var(--sub);font-size:12px">　${n}通貨で比較</span>` : ''}</div>` + rs.map(o => `<div class="r"><i style="background:var(${o.l.col})"></i>${esc(sn(o.l.i))}<b>${o.r == null ? 'データなし' : o.r + '位'}　${fmt(o.v)}</b></div>`).join('') + '<div style="color:var(--sub);font-size:12px;margin-top:4px">押すと、この日を基準日にします</div>';
     tip.style.display = 'block';
     const tx = x(hoverI), tw = tip.offsetWidth;
     tip.style.left = (tx + 14 + tw > W ? tx - 14 - tw : tx + 14) + 'px'; tip.style.top = mT + 'px';
   }
 }
 function idxFromEvent(e) {
-  const box = $('sxFig'), r = box.getBoundingClientRect(), W = box.clientWidth, mL = 46, mR = 12, N = S.dates.length;
-  const i = Math.round((e.clientX - r.left - mL) / (W - mL - mR) * (N - 1));
-  return Math.max(0, Math.min(N - 1, i));
+  const box = $('sxFig'), r = box.getBoundingClientRect(), W = box.clientWidth, mL = 52, mR = 12, {w0, N} = win();
+  const i = w0 + Math.round((e.clientX - r.left - mL) / (W - mL - mR) * (N - 1 - w0));
+  return Math.max(w0, Math.min(N - 1, i));
 }
 function idxOnOrBefore(ds) { let lo = 0, hi = S.dates.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (S.dates[m] <= ds) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
 function monthsBack(ds, k) { const b = new Date(ds + 'T00:00:00Z'), t = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth() - k, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(b.getUTCDate(), last)); return iso(t); }
@@ -298,7 +316,8 @@ function pmCell(e) {
 function table() {
   const row = rowAt(period, di), prev = di > 0 ? rowAt(period, di - 1) : null;
   if (!row) { $('sxTblNote').textContent = `${jd(S.dates[di])}は、${S.periods[period].label}の順位を計算できません（期間の始めと基準日が同じ日など）。`; $('sxTbl').querySelector('tbody').innerHTML = ''; return; }
-  $('sxTblNote').textContent = `${jd(S.dates[di])}の時点で、${S.periods[period].label}の上がり下がりを比べた ${sizeOf(row)}通貨の順位。強さは、ほかの通貨すべてに対する上がり下がりの平均です。`;
+  $('sxTblNote').textContent = `${jd(S.dates[di])}の時点で、${S.periods[period].label}の上がり下がりを比べた ${sizeOf(row)}通貨の順位。強さは、ほかの通貨すべてに対する上がり下がりの平均です。` +
+    (sizeOf(row) < FEW ? `期間の始めが2024年3月より前なので、ECB（欧州中央銀行）にレートがある${sizeOf(row)}通貨だけで比べています。` : '');
   const it = S.currencies.map((c, i) => ({c, i, v: row[i]})).filter(o => o.v != null).sort((a, b) => b.v - a.v);
   const mx = Math.max(...it.map(o => Math.abs(o.v)), 0.01);
   $('sxTbl').querySelector('tbody').innerHTML = it.map(o => {
