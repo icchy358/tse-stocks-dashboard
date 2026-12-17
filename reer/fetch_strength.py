@@ -8,6 +8,7 @@
   fetch_currency_strength.py v1.3 と同じ考え方）。
 - 取り先は無料・キー不要の公開データ。上から順に試す：
   fawazahmed0/currency-api（jsDelivr・pages.dev）→ Frankfurter（ECB、約30通貨）。
+  currency-api は 2024-03-02 からしか無いので、それより前の日は ECB だけ（期間でまとめて取る）。
 - Python の標準ライブラリだけで動く。
 
 使い方:
@@ -31,7 +32,9 @@ PATH = os.path.join(HERE, "strength_rates.json")
 USER_AGENT = "tse-stocks-dashboard-strength/1.0"
 TIMEOUT = 20
 POLITE_DELAY = 0.08          # 続けて取るときの待ち時間（秒）
-KEEP_DAYS = 760              # 1年の期間 × 1年分の履歴が計算できる長さ＋余裕
+KEEP_DAYS = 2960             # 4年の期間 × 4年分の履歴が計算できる長さ＋余裕（約8年）
+CAPI_START = date(2024, 3, 2)  # currency-api（約50通貨）が配信している最初の日。これより前は ECB（約30通貨）だけ
+ECB_CHUNK_DAYS = 366         # ECB の期間まとめ取り（1回の問い合わせで取る日数）
 RETRY_DAYS = 4               # 直近この日数は、取れなくても欠測と決めない（配信の遅れのことがある）
 MIN_CCY = 20                 # 1日に取れた通貨がこれより少なければ、その取り先は使わない
 REFILL_DAYS = 14             # 直近この日数は、予備の取り先で埋めた日を currency-api で取り直す
@@ -111,11 +114,13 @@ HITS: dict = {}
 def fetch_day(d: date, primary_only: bool = False):
     """その日の 1USD あたりの各通貨。取れなければ None。primary_only なら currency-api だけを試す。"""
     ds = d.isoformat()
-    for name, url in (
+    if d < CAPI_START:
+        primary_only = False   # currency-api に無い日は、はじめから ECB だけを試す
+    for name, url in (() if d < CAPI_START else (
         ("currency-api/jsdelivr", f"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{ds}/v1/currencies/usd.min.json"),
         ("currency-api/pages.dev", f"https://{ds}.currency-api.pages.dev/v1/currencies/usd.min.json"),
         ("currency-api/jsdelivr(gh)", f"https://cdn.jsdelivr.net/gh/fawazahmed0/exchange-api@{ds}/v1/currencies/usd.min.json"),
-    ):
+    )):
         p = _get_json(url)
         if p and isinstance(p.get("usd"), dict):
             t = p["usd"]
@@ -134,6 +139,22 @@ def fetch_day(d: date, primary_only: bool = False):
             HITS["frankfurter(ECB)"] = HITS.get("frankfurter(ECB)", 0) + 1
             return out
     return None
+
+
+def fetch_ecb_range(a: date, b: date) -> dict | None:
+    """ECB（Frankfurter）の a〜b の毎日のレートを、まとめて1回で取る。{日付: {通貨: 1USDあたり}}。取れなければ None。"""
+    p = _get_json(f"https://api.frankfurter.dev/v1/{a.isoformat()}..{b.isoformat()}?base=USD")
+    if not p or not isinstance(p.get("rates"), dict):
+        return None
+    out = {}
+    for ds, rates in p["rates"].items():
+        if not isinstance(rates, dict):
+            continue
+        row = {c: float(v) for c, v in rates.items() if c in CURRENCIES}
+        row["USD"] = 1.0
+        if len(row) >= MIN_CCY:
+            out[ds] = row
+    return out
 
 
 def sig(x: float) -> float:
@@ -200,6 +221,29 @@ def main() -> int:
         if d.weekday() < 5 and d.isoformat() in days and (row is None or len(row) < FULL_MIN):
             refill.append(d)
     print(f"取り足す日: {len(todo)}日・取り直す日: {len(refill)}日")
+    # currency-api より前の日は、ECB からまとめて取る（1日ずつ取ると何千回も問い合わせることになるため）
+    old = [d for d in todo if d < CAPI_START]
+    got_ecb = miss_ecb = 0
+    if old:
+        a0 = old[0]
+        while a0 <= old[-1]:
+            b0 = min(a0 + timedelta(days=ECB_CHUNK_DAYS - 1), old[-1])
+            r = fetch_ecb_range(a0, b0)
+            if r is None:
+                print(f"ECB のまとめ取りに失敗: {a0}〜{b0}（この範囲は1日ずつ取り直す）")
+            else:
+                for d in [x for x in old if a0 <= x <= b0]:
+                    if d.isoformat() in r:
+                        days[d.isoformat()] = r[d.isoformat()]
+                        got_ecb += 1
+                    else:
+                        days[d.isoformat()] = None   # ECB の休み（クリスマスなど）
+                        miss_ecb += 1
+                HITS["frankfurter(ECB)まとめ"] = HITS.get("frankfurter(ECB)まとめ", 0) + 1
+            a0 = b0 + timedelta(days=1)
+            time.sleep(POLITE_DELAY)
+        todo = [d for d in todo if d.isoformat() not in days]
+        print(f"ECB でまとめて取れた {got_ecb}日・ECB の休み {miss_ecb}日。残り {len(todo)}日は1日ずつ取る")
     better = 0
     for d in refill:
         r = fetch_day(d, primary_only=True)
