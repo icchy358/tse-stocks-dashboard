@@ -25,6 +25,7 @@ const {build, analyzer, pickTargets, scores, rankOf} = require('./strength.js');
 const DIR = __dirname;
 const RATES = path.join(DIR, 'strength_rates.json');
 const SEARCHES = 4; // 1件あたりの Web 検索の上限（問い合わせ文で頼む）
+const MIN_SEARCHES = 2; // 1件あたりの Web 検索の下限（試しで、検索を1回で済ませて大きな材料を見落とした件があったため）
 const MAX_JOBS = 60; // 1回の一覧に入れる件数の上限（利用枠の上限。残りは次の回）
 const TRIES = 3; // 答えが無い・読めなかった項目を調べ直す回数の上限
 const WEEKS_KEEP = 120; // 週まとめを何週分残すか
@@ -55,12 +56,13 @@ function loadOut() {
 const FORMAT = `Write in Japanese, in your own words (never copy sentences), in plain words for a general reader:
 - "pillar_ja": what usually drives this currency now (policy rate and the central bank's direction, inflation, growth, rate gap with the US, commodities, politics, capital flows). Mention current figures only if your sources state them. One or two sentences, at most 100 characters.
 - "change_ja": what changed in the window that sources tie to this move (decisions, data releases with actual vs expected, political events, flows). Include dates (M/D). One to three sentences, at most 180 characters. Empty if nothing found.
-- "view_ja": your own reading of why the currency moved this much compared with others, based on the facts above. Clearly mark guesses with 「推測：」 at the start of the guessing part. One or two sentences, at most 140 characters.
+- "view_ja": your own reading of why the currency moved this much compared with others, based on the facts above. Start the guessing part with 推測： (write it plainly, without 「」 around it). One or two sentences, at most 140 characters.
 - "next_ja": what to watch next (upcoming central bank meetings, data, events, with dates if known). One sentence, at most 80 characters.`;
 const RULES = `Rules:
 - Our FX rates are snapshots taken once per UTC day, so news from the evening before the window starts through the end of the window (any time zone) can explain the move.
 - Facts in "pillar_ja" and "change_ja" must come from pages you found in this search. Never state a figure or event you did not see in a source.
 - The window events in "change_ja" must be published between the day before the window and the day after the window ends.
+- Before deciding that nothing happened, make sure you searched for this currency's central bank decisions and main data releases in the window.
 - If you find nothing in the window that sources tie to this currency, set "found" to false, leave "change_ja" and "view_ja" empty, and fill "pillar_ja" and "next_ja" only if your sources support them.
 - List only pages you actually saw in your search results or opened, at most 3, the most useful first. Copy each URL exactly; never build or guess a URL.
 - Reply with JSON only, no other text:
@@ -80,7 +82,7 @@ function currencyPrompt(x, prev, date) {
   const size = x.big == null ? '' : x.big <= 0.5 ? ` This was one of its larger daily moves of the past year (top ${Math.max(1, Math.round(x.big * 100))}%).` : ' This was a smaller move than usual for this currency.';
   return `Window: one day, ${date} (previous business day: ${prev}).
 The ${nameEn(x.code)} (${x.code}) ${dir} by ${Math.abs(x.s).toFixed(2)}% against the average of the other 49 currencies we track. ${pairText(x.code, prev, date)}${size}${x.top && PART_EN[x.top] ? ` Our statistical estimate says the biggest part was ${PART_EN[x.top]}.` : ''}
-Search the web for why ${x.code} moved this way on this day, and for what drives it now. Use at most ${SEARCHES} searches.
+Search the web for why ${x.code} moved this way on this day, and for what drives it now. Do ${MIN_SEARCHES} to ${SEARCHES} searches for this item alone (never combine it with other currencies): first the currency's own news for the window (its name and the date), then its central bank decisions and data releases in the window. Check each page's publication date.
 ${FORMAT}
 ${RULES}`;
 }
@@ -88,7 +90,7 @@ function weekPrompt(x, from, to, n) {
   const dir = x.s > 0 ? 'strengthened' : 'weakened';
   return `Window: one week, from ${from} to ${to} (both are business days; the move is from the first to the last).
 The ${nameEn(x.code)} (${x.code}) ${dir} by ${Math.abs(x.s).toFixed(2)}% against the average of the other ${n - 1} currencies we track, ranking ${x.rank} of ${n} (1 = strongest). ${pairText(x.code, from, to)}
-Search the web for why ${x.code} moved this way during this week, and for what drives it now. Use at most ${SEARCHES} searches.
+Search the web for why ${x.code} moved this way during this week, and for what drives it now. Do ${MIN_SEARCHES} to ${SEARCHES} searches for this item alone (never combine it with other currencies): first the currency's own news for the window (its name and the date), then its central bank decisions and data releases in the window. Check each page's publication date.
 ${FORMAT.replace('in the window that sources tie', 'during this week that sources tie')}
 ${RULES}`;
 }
@@ -101,20 +103,20 @@ function marketPrompt(a, prev, date) {
   const areas = a.areas.filter(z => z.avg != null).map(z => `${AREA_EN[z.name] || z.name}: ${z.avg.toFixed(2)}% (${z.up} of ${z.n} up)`).join('; ');
   return `Window: one day, ${date} (previous business day: ${prev}).
 Across the 50 currencies we track, average moves by region were: ${areas}. The gap between commodity/emerging currencies and the yen/franc was ${a.risk == null ? 'n/a' : a.risk.toFixed(2) + '%'}.
-Search the web for the main drivers of global currency markets on this day. Use at most ${SEARCHES} searches.
+Search the web for the main drivers of global currency markets on this day. Do ${MIN_SEARCHES} to ${SEARCHES} searches for this item alone: market wraps for the window (with the date), then the biggest central bank decisions and data releases in the window. Check each page's publication date.
 ${MARKET_FORMAT}
 ${MARKET_RULES}`;
 }
 function weekMarketPrompt(top, bottom, from, to) {
   return `Window: one week, from ${from} to ${to}.
 Strongest currencies against the average of the 50 we track: ${top}. Weakest: ${bottom}.
-Search the web for the main drivers of global currency markets during this week. Use at most ${SEARCHES} searches.
+Search the web for the main drivers of global currency markets during this week. Do ${MIN_SEARCHES} to ${SEARCHES} searches for this item alone: market wraps for the window (with the date), then the biggest central bank decisions and data releases in the window. Check each page's publication date.
 ${MARKET_FORMAT}
 ${MARKET_RULES}`;
 }
 
 /* ---------- 答えの確かめ ---------- */
-const cut = (v, n) => String(v || '').trim().slice(0, n);
+const cut = (v, n) => String(v || '').replace(/「推測：」/g, '推測：').trim().slice(0, n);
 function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return null; } }
 function okUrl(u) { // 出典に使える URL か（http/https、ふつうのドメイン名。例示用・手元のアドレスは使わない）
   let x; try { x = new URL(String(u || '').trim()); } catch (e) { return null; }
