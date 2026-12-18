@@ -14,7 +14,6 @@ on:
   push:
     paths:
       - "reer/fetch_strength.py"
-      - "reer/fetch_reasons.js"
       - ".github/workflows/strength-daily.yml"
 
 permissions:
@@ -28,39 +27,23 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: 為替レートを取り足す
         env:
           REFILL_DAYS: ${{ github.event.inputs.refill_days || '14' }}
         run: python3 reer/fetch_strength.py --refill-days "${REFILL_DAYS}"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      # 通貨ごとの要因（柱・その日に何が変わったか・読み解き・次に見るところ）を、AI（Claude Haiku）にニュースを検索させて
-      # 出典つきでまとめる（reer/fetch_reasons.js）。毎日は大きく動いた通貨と円・ドル、週に1回は全通貨。
-      # キー（Secrets の ANTHROPIC_API_KEY）が無いときと、ブランチへの push で動いたときは、API を呼ばずに終わる。
-      # 失敗しても、時間切れでも、為替レートの保存は続ける（要因は1件ごとに保存するので、そこまでの分は残る）。
-      - name: 要因の分析をつける
-        continue-on-error: true
-        timeout-minutes: 40
-        env:
-          ANTHROPIC_API_KEY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.ANTHROPIC_API_KEY || '' }}
-        run: |
-          npm install --silent --no-save --no-package-lock --prefix /tmp/reasons @anthropic-ai/sdk@1.22.0
-          NODE_PATH=/tmp/reasons/node_modules node reer/fetch_reasons.js
       - name: 変わっていれば保存する
         run: |
-          if [ -z "$(git status --porcelain -- reer/strength_rates.json reer/reasons.json)" ]; then
+          if git diff --quiet -- reer/strength_rates.json; then
             echo "データに変化なし"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reer/strength_rates.json
-          if [ -f reer/reasons.json ]; then git add reer/reasons.json; fi
-          git commit -m "strength: 為替レートと要因の分析を自動で取り足し $(date -u +%Y-%m-%d)"
+          git commit -m "strength: 為替レートを自動で取り足し $(date -u +%Y-%m-%d)"
           # 同じ時間帯に別の自動更新（reer-weekly）が保存していても重ならないよう、取り込んでから送る
           ok=0
           for i in 1 2 3; do

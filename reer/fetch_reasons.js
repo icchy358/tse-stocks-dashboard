@@ -1,24 +1,21 @@
 #!/usr/bin/env node
-/* 「1日の動きの読み解き」に、ニュースで確かめた要因の分析（4項目＋出典）をつける。
+/* 「1日の動きの読み解き」の要因の分析（4項目＋出典）を、調べる一覧づくりと取り込みで支える道具。
  *
- * 毎朝、strength-daily がレートを取り足したあとに動く。
- *   毎日：まだ調べていない直近の日（最大 DAYS_BACK 営業日さかのぼる）について、
- *         その日に大きく動いた通貨（strength.js の pickTargets：最大8通貨＋円・ドル）と、為替市場全体を調べる
- *   週1回：新しい週に入ったら、終わった週（前の週の最後の営業日→その週の最後の営業日）を、
- *         固定の通貨を除く全通貨と市場全体について調べる
- * 通貨ごとに、Claude（Haiku）に Web 検索をさせて、次の4項目を日本語で書かせる。
- *   柱：その通貨を動かす主な要因（政策金利・物価・景気・資源・政治など）
- *   この日（この週）に何が変わったか：出典の記事がその動きと結びつけている出来事
- *   読み解き：上の2つからの見方（推測を含む）
- *   次に見るところ：次の会合や指標など
- * 検索結果に実際に出てきた URL だけを出典として残し、reasons.json に保存する。
- * その日・その週の出来事が見つからなければ「見つからず」として保存する（推測で埋めない）。
+ * 調べるのは Claude の定期実行（Max の予定タスク「為替の要因分析」）。この道具は API を呼ばない。
+ *   1. --plan：まだ調べていない分の一覧（問い合わせ文つき）を JSON で書き出す
+ *        毎日：直近 DAYS_BACK 営業日のうち、まだ・途中までの日。大きく動いた通貨（strength.js の pickTargets：
+ *              最大8通貨＋円・ドル）と、為替市場全体
+ *        週1回：終わった週（金曜まで取れたらその週。前の週の最後の営業日→その週の最後の営業日）の、
+ *              固定の通貨を除く全通貨と市場全体
+ *   2. 定期実行の Claude が、一覧の1件ずつ Web 検索で調べ、答えを <答えのフォルダ>/<id>.json に書く
+ *   3. --ingest：答えを確かめて reasons.json に取り込む（形・長さ・出典の URL を確かめる。出典の無い答えは「見つからず」）
+ * 4項目：柱（その通貨を動かす主な要因）／この日（この週）に何が変わったか／読み解き（推測は「推測：」）／次に見るところ。
  *
- * 必要なもの：環境変数 ANTHROPIC_API_KEY（GitHub の Secrets）。無ければ何もしないで終わる。
- * 費用の上限：1回の実行で問い合わせる件数を MAX_CALLS、1件の検索回数を SEARCHES までにしている。
- * 使い方：node reer/fetch_reasons.js [--date 2026-12-16] [--week 2026-12-11] [--dry-run]
- *   --date：その日だけ（毎日の分）を調べる　--week：その日で終わる週（週まとめ）だけを調べる
- *   --dry-run：API を呼ばず、調べる通貨と問い合わせ文だけを表示する
+ * 使い方：
+ *   node reer/fetch_reasons.js --plan /tmp/fx/plan.json [--out reasons.jsonの場所] [--date 2026-12-16 | --week 2026-12-11] [--max 60]
+ *   node reer/fetch_reasons.js --ingest /tmp/fx/plan.json --answers /tmp/fx/ans [--out reasons.jsonの場所]
+ *   node reer/fetch_reasons.js --dry-run [--date …|--week …]   （一覧と問い合わせ文を画面に出すだけ）
+ *   --date：その日だけ（毎日の分）　--week：その日で終わる週（週まとめ）だけ。どちらも済んだ分も調べ直す
  */
 'use strict';
 const fs = require('fs');
@@ -27,19 +24,17 @@ const {build, analyzer, pickTargets, scores, rankOf} = require('./strength.js');
 
 const DIR = __dirname;
 const RATES = path.join(DIR, 'strength_rates.json');
-const OUT = path.join(DIR, 'reasons.json');
-const MODEL = 'claude-haiku-5-5';
-const SEARCHES = 4; // 1件あたりの Web 検索の上限
-const MAX_CALLS = 70; // 1回の実行で問い合わせる件数の上限（費用の上限。週まとめの日は約45件＋毎日の分）
-const TRIES = 3; // 失敗した項目を調べ直す回数の上限
-const TIME_LIMIT = 30 * 60 * 1000; // これを過ぎたら新しい問い合わせを始めない（残りは次回）
+const SEARCHES = 4; // 1件あたりの Web 検索の上限（問い合わせ文で頼む）
+const MAX_JOBS = 60; // 1回の一覧に入れる件数の上限（利用枠の上限。残りは次の回）
+const TRIES = 3; // 答えが無い・読めなかった項目を調べ直す回数の上限
 const WEEKS_KEEP = 120; // 週まとめを何週分残すか
 const DAYS_BACK = 3; // 要因が無い日・途中までの日を、直近から何営業日さかのぼって埋めるか
-const KEEP_DAYS = 800; // これより古い日の理由は消す（ファイルを大きくしない）
+const KEEP_DAYS = 800; // これより古い日の要因は消す（ファイルを大きくしない）
 
 const args = process.argv.slice(2);
 const argOf = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const DRY = args.includes('--dry-run');
+const OUT = argOf('--out') ? path.resolve(argOf('--out')) : path.join(DIR, 'reasons.json');
 
 const R = JSON.parse(fs.readFileSync(RATES, 'utf8'));
 const S = build(R);
@@ -52,7 +47,7 @@ const nameEn = c => EN[c] || c;
 function loadOut() {
   let o;
   try { o = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) { o = {}; }
-  return {updated: o.updated || null, model: o.model || MODEL, days: o.days || {}, weeks: o.weeks || {}};
+  return {updated: o.updated || null, by: o.by || null, days: o.days || {}, weeks: o.weeks || {}};
 }
 
 /* ---------- 問い合わせ文 ---------- */
@@ -67,7 +62,7 @@ const RULES = `Rules:
 - Facts in "pillar_ja" and "change_ja" must come from pages you found in this search. Never state a figure or event you did not see in a source.
 - The window events in "change_ja" must be published between the day before the window and the day after the window ends.
 - If you find nothing in the window that sources tie to this currency, set "found" to false, leave "change_ja" and "view_ja" empty, and fill "pillar_ja" and "next_ja" only if your sources support them.
-- List only pages you actually saw in your search results, at most 3, the most useful first.
+- List only pages you actually saw in your search results or opened, at most 3, the most useful first. Copy each URL exactly; never build or guess a URL.
 - Reply with JSON only, no other text:
 {"found": true or false, "pillar_ja": "...", "change_ja": "...", "view_ja": "...", "next_ja": "...", "sources": [{"url": "...", "title": "...", "published": "YYYY-MM-DD or null"}], "confidence": "high" or "medium" or "low"}`;
 
@@ -118,58 +113,38 @@ ${MARKET_FORMAT}
 ${MARKET_RULES}`;
 }
 
-/* ---------- 応答の読み取り ---------- */
-// JSON を取り出し、出典を検索結果に出てきた URL だけに絞る（作り話の出典を防ぐ）
-function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return null; } }
-function normUrl(u) { try { const x = new URL(u); x.hash = ''; return x.toString().replace(/\/$/, ''); } catch (e) { return null; } }
+/* ---------- 答えの確かめ ---------- */
 const cut = (v, n) => String(v || '').trim().slice(0, n);
-function parseAnswer(msgs) {
-  const seen = new Map(); let text = '', searches = 0;
-  for (const m of msgs) for (const b of m.content || []) {
-    if (b.type === 'server_tool_use' && b.name === 'web_search') searches++;
-    if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) for (const r of b.content) if (r && r.url) seen.set(normUrl(r.url), {title: r.title || '', page_age: r.page_age || null});
-    if (b.type === 'text') text += b.text;
-  }
-  const last = msgs[msgs.length - 1] || {};
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return null; } }
+function okUrl(u) { // 出典に使える URL か（http/https、ふつうのドメイン名。例示用・手元のアドレスは使わない）
+  let x; try { x = new URL(String(u || '').trim()); } catch (e) { return null; }
+  if (!/^https?:$/.test(x.protocol) || !/\.[a-z]{2,}$/i.test(x.hostname) || /(^|\.)(example\.(com|org|net)|localhost)$/i.test(x.hostname) || /^[\d.]+$/.test(x.hostname)) return null;
+  x.hash = ''; return x.toString();
+}
+function checkAnswer(text) {
   let j = null;
   const s = text.indexOf('{'), e = text.lastIndexOf('}');
   if (s >= 0 && e > s) { try { j = JSON.parse(text.slice(s, e + 1)); } catch (err) { j = null; } }
-  const base = {found: false, sources: [], confidence: null, searches, stop: last.stop_reason || null};
-  if (!j) return {...base, note: 'parse_error'};
+  const base = {found: false, sources: [], confidence: null};
+  if (!j || typeof j !== 'object') return {...base, note: 'parse_error'};
+  const seen = new Set();
   const src = (Array.isArray(j.sources) ? j.sources : []).map(x => {
-    const u = normUrl(x && x.url), hit = u && seen.get(u);
-    if (!hit) return null; // 検索結果に無い URL は使わない
+    const u = okUrl(x && x.url); if (!u || seen.has(u)) return null; seen.add(u);
     const pub = /^\d{4}-\d{2}-\d{2}$/.test(String(x.published || '')) ? x.published : null;
-    return {url: x.url, site: hostOf(x.url), title: String(hit.title || x.title || '').slice(0, 140), published: pub};
+    return {url: u, site: hostOf(u), title: cut(x.title, 140), published: pub};
   }).filter(Boolean).slice(0, 3);
-  const has = src.length > 0;
+  const has = src.length > 0, conf = ['high', 'medium', 'low'].includes(j.confidence) ? j.confidence : null;
   if (j.summary_ja != null) { // 市場全体
     const summary = cut(j.summary_ja, 320), found = j.found === true && !!summary && has;
-    return {...base, found, summary: found ? summary : '', sources: found ? src : [], confidence: found ? (j.confidence || null) : null,
+    return {...base, found, summary: found ? summary : '', sources: found ? src : [], confidence: found ? conf : null,
       note: j.found === true && !has ? 'no_valid_source' : undefined};
   }
-  const change = cut(j.change_ja || j.reason_ja, 220), found = j.found === true && !!change && has;
+  const change = cut(j.change_ja, 220), found = j.found === true && !!change && has;
   // 出典が1つも残らないときは、柱・次に見るところも出さない（裏付けの無い文を載せない）
   return {...base, found,
     pillar: has ? cut(j.pillar_ja, 130) : '', change: found ? change : '', view: found ? cut(j.view_ja, 180) : '', next: has ? cut(j.next_ja, 110) : '',
-    sources: has ? src : [], confidence: found ? (j.confidence || null) : null,
+    sources: has ? src : [], confidence: found ? conf : null,
     note: j.found === true && !has ? 'no_valid_source' : undefined};
-}
-
-async function ask(client, prompt) {
-  const messages = [{role: 'user', content: prompt}], got = [];
-  for (let k = 0; k < 4; k++) { // 検索が長引いて一時停止（pause_turn）したら、そのまま続きを頼む
-    const res = await client.messages.create({
-      model: MODEL, max_tokens: 3000,
-      tools: [{type: 'web_search_20250305', name: 'web_search', max_uses: SEARCHES}],
-      messages,
-    });
-    got.push(res);
-    if (res.stop_reason !== 'pause_turn') break;
-    messages.push({role: 'assistant', content: res.content});
-  }
-  const usage = got.reduce((u, r) => ({in: u.in + (r.usage.input_tokens || 0), out: u.out + (r.usage.output_tokens || 0)}), {in: 0, out: 0});
-  return {...parseAnswer(got), usage};
 }
 const record = r => { // reasons.json に残す形
   const o = {found: !!r.found, sources: r.sources || [], confidence: r.confidence || null};
@@ -180,10 +155,12 @@ const record = r => { // reasons.json に残す形
 
 /* ---------- 週まとめの対象の週 ---------- */
 const mondayOf = d => { const t = Date.parse(d + 'T00:00:00Z'), w = new Date(t).getUTCDay(); return new Date(t - ((w + 6) % 7) * 864e5).toISOString().slice(0, 10); };
-// 終わった週：最新の日より前の週の、最後の営業日（to）と、その前の週の最後の営業日（from）
+const isFriday = d => new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay() === 5;
+// 終わった週：最新の日が金曜ならその週、そうでなければその前の週。to はその週の最後の営業日、from は前の週の最後の営業日
 function lastFullWeek(endDate) {
   let tEnd;
   if (endDate) { tEnd = S.all.indexOf(endDate); if (tEnd < 1) throw new Error('その日のレートがありません: ' + endDate); }
+  else if (isFriday(S.all[S.all.length - 1])) tEnd = S.all.length - 1;
   else { const m = mondayOf(S.all[S.all.length - 1]); tEnd = S.all.length - 1; while (tEnd >= 0 && mondayOf(S.all[tEnd]) >= m) tEnd--; }
   if (tEnd < 1) return null;
   const m2 = mondayOf(S.all[tEnd]); let tStart = tEnd; while (tStart >= 0 && mondayOf(S.all[tStart]) >= m2) tStart--;
@@ -199,10 +176,10 @@ function weekJobs(w) {
   return jobs;
 }
 
-async function main() {
-  const out = loadOut();
-  const T = S.all.length;
-  const jobs = [];
+/* ---------- 一覧づくり ---------- */
+const jobId = j => `${j.kind === 'day' ? 'd' : 'w'}_${j.date || j.week.to}_${j.key || j.skip}`;
+function planJobs(out) {
+  const T = S.all.length, jobs = [];
   // 毎日の分（途中までの日は、残りだけ調べる）
   if (!argOf('--week')) {
     let days;
@@ -217,58 +194,79 @@ async function main() {
       jobs.push(...list.filter(j => !have || retry(j.key === '_market' ? have.market : have.items[j.key])));
     }
   }
-  // 週まとめ（新しい週に入ったら、終わった週の分を1回だけ。途中までの週は、残りだけ調べる）
+  // 週まとめ（終わった週を1回だけ。途中までの週は、残りだけ調べる）
   if (!argOf('--date')) {
     const w = lastFullWeek(argOf('--week')), have = w && !argOf('--week') ? out.weeks[w.to] : null;
     if (w && !(have && have.complete)) jobs.push(...weekJobs(w).filter(j => !have || retry(j.key === '_market' ? have.market : have.items[j.key])));
   }
-  if (!jobs.length) { console.log('調べる日・週はありません（直近はすべて済み）'); return; }
-  if (DRY) { for (const j of jobs) console.log(`--- ${j.kind} ${j.date || j.week.to} ${j.key || j.skip}${j.peg ? '（固定：' + j.peg + '）' : ''}\n${j.prompt || ''}`); console.log(`問い合わせ予定 ${jobs.filter(j => j.prompt).length}件`); return; }
-  if (!process.env.ANTHROPIC_API_KEY) { console.log('ANTHROPIC_API_KEY が無いので、要因の取得は行いません'); return; }
+  // 件数の上限（利用枠を使いすぎない。残りは次の回）
+  const max = +(argOf('--max') || MAX_JOBS); let n = 0;
+  return jobs.filter(j => !j.prompt || ++n <= max).map(j => ({id: jobId(j), ...j}));
+}
 
-  const Anthropic = require('@anthropic-ai/sdk');
-  const client = new Anthropic({maxRetries: 2, timeout: 180000});
-  const t0 = Date.now();
-  let calls = 0, searches = 0, tin = 0, tout = 0;
-  for (const j of jobs) {
+/* ---------- 取り込み ---------- */
+function ingest(planFile, dir) {
+  const plan = JSON.parse(fs.readFileSync(planFile, 'utf8')), out = loadOut(), T = S.all.length;
+  const cnt = {found: 0, notFound: 0, noSource: 0, missing: 0, bad: 0}, problems = [];
+  for (const j of plan.jobs) {
     let slot;
     if (j.kind === 'day') slot = out.days[j.date] || (out.days[j.date] = {checked: null, mix: false, market: null, items: {}});
     else slot = out.weeks[j.week.to] || (out.weeks[j.week.to] = {from: j.week.from, to: j.week.to, checked: null, market: null, items: {}});
     if (j.want) slot.want = j.want;
     if (j.skip) { slot.mix = true; slot.checked = new Date().toISOString(); continue; }
     if (!j.prompt) { slot.items[j.key] = {found: false, peg: j.peg, s: round(j.s), rank: j.rank, n: j.n}; continue; }
-    if (calls >= MAX_CALLS || Date.now() - t0 > TIME_LIMIT) { console.log('上限に達したので残りは次回:', j.kind, j.date || j.week.to, j.key); continue; }
-    calls++;
+    const f = path.join(dir, j.id + '.json');
     let r;
-    try { r = await ask(client, j.prompt); } catch (e) { console.log('失敗:', j.kind, j.date || j.week.to, j.key, e.status || '', e.message); r = {found: false, sources: [], note: 'api_error'}; }
-    searches += r.searches || 0; if (r.usage) { tin += r.usage.in; tout += r.usage.out; }
+    if (!fs.existsSync(f)) { r = {found: false, sources: [], note: 'no_answer'}; cnt.missing++; problems.push(j.id + '：答えなし'); }
+    else { r = checkAnswer(fs.readFileSync(f, 'utf8'));
+      if (r.note === 'parse_error') { cnt.bad++; problems.push(j.id + '：JSON を読めない'); }
+      else if (r.note === 'no_valid_source') { cnt.noSource++; problems.push(j.id + '：使える出典なし'); }
+      else if (r.found) cnt.found++; else cnt.notFound++; }
     const rec = record(r), old = j.key === '_market' ? slot.market : slot.items[j.key];
-    if (rec.note === 'api_error') rec.tries = ((old && old.tries) || 0) + 1; // 失敗は数え、TRIES 回で諦める
+    if (RETRY_NOTES.includes(rec.note)) rec.tries = ((old && old.tries) || 0) + 1; // 答えが無い・読めないは数え、TRIES 回で諦める
     if (j.key === '_market') slot.market = rec;
     else slot.items[j.key] = j.kind === 'day' ? {...rec, s: round(j.s), big: Math.round(j.big * 1000) / 1000} : {...rec, s: round(j.s), rank: j.rank, n: j.n};
     slot.checked = new Date().toISOString();
-    console.log(`${j.kind} ${j.date || j.week.to} ${j.key}: ${r.found ? (r.change || r.summary) : '見つからず'}${r.note ? ' (' + r.note + ')' : ''} 検索${r.searches || 0}回`);
-    save(out, T); // 途中で止められても、そこまでの分は残す
   }
+  out.by = argOf('--by') || out.by || null;
   save(out, T);
-  console.log(`問い合わせ ${calls}件・検索 ${searches}回・入力 ${tin}・出力 ${tout} トークン・${Math.round((Date.now() - t0) / 1000)}秒`);
+  console.log(`取り込み：見つかった ${cnt.found}・材料なし ${cnt.notFound}・出典なし ${cnt.noSource}・答えなし ${cnt.missing}・読めない ${cnt.bad}`);
+  for (const p of problems) console.log('  ' + p);
+  return cnt;
 }
 function save(out, T) {
   const ok = x => x && !retry(x);
   // 全部そろったか（上限や失敗で途中までなら、次回に残りだけ調べる）
-  for (const d of Object.values(out.days)) if (!d.mix) d.complete = ok(d.market) && (d.want || []).every(c => ok(d.items[c]));
-  for (const d of Object.values(out.weeks)) { const want = weekSize(d); d.complete = ok(d.market) && want != null && Object.values(d.items).filter(ok).length >= want; }
+  for (const d of Object.values(out.days)) if (!d.mix) d.complete = !!ok(d.market) && (d.want || []).every(c => ok(d.items[c]));
+  for (const d of Object.values(out.weeks)) { const want = weekSize(d); d.complete = !!ok(d.market) && want != null && Object.values(d.items).filter(ok).length >= want; }
   const cutDay = S.all[Math.max(0, T - KEEP_DAYS)];
   for (const k of Object.keys(out.days)) if (k < cutDay) delete out.days[k];
   const wk = Object.keys(out.weeks).sort(); for (const k of wk.slice(0, Math.max(0, wk.length - WEEKS_KEEP))) delete out.weeks[k];
-  out.updated = S.all[T - 1]; out.model = MODEL;
+  out.updated = S.all[T - 1];
   const sortObj = o => { const r = {}; for (const k of Object.keys(o).sort()) r[k] = o[k]; return r; };
   out.days = sortObj(out.days); out.weeks = sortObj(out.weeks);
+  fs.mkdirSync(path.dirname(OUT), {recursive: true});
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 }
-const retry = x => !x || (x.note === 'api_error' && (x.tries || 0) < TRIES); // まだ調べ直す項目か
+const RETRY_NOTES = ['no_answer', 'parse_error', 'api_error'];
+const retry = x => !x || (RETRY_NOTES.includes(x.note) && (x.tries || 0) < TRIES); // まだ調べ直す項目か
 const round = v => v == null ? null : Math.round(v * 1000) / 1000;
 const weekSize = d => { const a = R.days[d.from], b = R.days[d.to]; return a && b ? scores(a, b).filter(v => v != null).length : null; };
 
-if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = {parseAnswer, currencyPrompt, marketPrompt, weekPrompt, weekMarketPrompt, lastFullWeek, main};
+function main() {
+  if (argOf('--ingest')) { if (!argOf('--answers')) throw new Error('--answers <答えのフォルダ> が要ります'); ingest(argOf('--ingest'), argOf('--answers')); return; }
+  const jobs = planJobs(loadOut()), asks = jobs.filter(j => j.prompt);
+  const line = `調べる件数 ${asks.length}件（毎日の分 ${asks.filter(j => j.kind === 'day').length}・週まとめ ${asks.filter(j => j.kind === 'week').length}）`;
+  if (DRY) { for (const j of jobs) console.log(`--- ${j.id}${j.peg ? '（固定：' + j.peg + '）' : ''}\n${j.prompt || ''}`); console.log(line); return; }
+  if (argOf('--plan')) {
+    fs.mkdirSync(path.dirname(path.resolve(argOf('--plan'))), {recursive: true});
+    fs.writeFileSync(argOf('--plan'), JSON.stringify({made: new Date().toISOString(), latest: S.all[S.all.length - 1], out: OUT, jobs}, null, 1) + '\n');
+    console.log(jobs.length ? line : '調べる日・週はありません（直近はすべて済み）');
+    for (const j of asks) console.log('  ' + j.id);
+    return;
+  }
+  console.log('使い方：--plan <ファイル> / --ingest <ファイル> --answers <フォルダ> / --dry-run（ファイルの先頭の説明を参照）');
+}
+
+if (require.main === module) { try { main(); } catch (e) { console.error(e.message || e); process.exit(1); } }
+module.exports = {checkAnswer, okUrl, currencyPrompt, marketPrompt, weekPrompt, weekMarketPrompt, lastFullWeek, planJobs, ingest, main};

@@ -517,7 +517,7 @@ function newsView(a) { // 要因の分析：AI が毎朝ニュースを検索し
   const list = (items, by) => Object.entries(items || {}).map(([c, x]) => ({c, i: S.currencies.indexOf(c), ...x})).filter(x => x.i >= 0).sort(by);
   let body;
   if (a.mix || (d && d.mix)) body = '<p class="sub">取り先が切り替わった日なので、要因は調べていません。</p>';
-  else if (!d) body = `<p class="sub">${first && a.date < first ? `要因は ${jd(first)} の分からつけています。` : 'この日の要因はまだ調べていません（毎朝10時すぎに、最新の1日分を足します）。'}</p>`;
+  else if (!d) body = `<p class="sub">${first && a.date < first ? `要因は ${jd(first)} の分からつけています。` : 'この日の要因はまだ調べていません（毎朝8時ごろに、届いている為替レートの日まで足します）。'}</p>`;
   else body = (d.market ? factorHtml(d.market, '<b>市場全体</b>', 'この日', true) : '') +
     list(d.items, (x, y) => Math.abs(y.s) - Math.abs(x.s)).map(x => factorHtml(x, head(x.c, x.i, x.s) + (x.big != null ? ` <small class="sub">${pctTop(x.big)}の大きさ</small>` : ''), 'この日')).join('');
   const w = weekFor(a.date);
@@ -529,7 +529,7 @@ function newsView(a) { // 要因の分析：AI が毎朝ニュースを検索し
       rest.map(x => factorHtml(x, head(x.c, x.i, x.s, `<span class="num">${x.rank}位</span> `), 'この1週間')).join('') +
       (peg.length ? `<p class="sub dypeg">固定の通貨（固定先と同じ動きなので調べていません）：${peg.map(x => `${x.c}（${esc(x.peg)}）`).join('、')}</p>` : '') + '</details>';
   }
-  box.innerHTML = `<h3 class="dysub">要因の分析（ニュースの裏付けつき）</h3>${body}${wk}<p class="note">この日に大きく動いた通貨（1年で上位30%の大きさの動き、めずらしい順に最大8通貨）と円・ドルについて、AI（Claude Haiku）が毎朝ニュースを検索し、見つけた記事にもとづいて「いまの柱（ふだん何で動く通貨か）」「この日に何が変わったか」「読み解き（推測は「推測：」と書いて区別）」「次に見るところ」をまとめています。出典のある材料が見つからないときは「見つからず」と出し、推測で埋めません。月曜には前の週の全通貨のまとめも足します。数字や出来事は出典で確かめてください。</p>`;
+  box.innerHTML = `<h3 class="dysub">要因の分析（ニュースの裏付けつき）</h3>${body}${wk}<p class="note">この日に大きく動いた通貨（1年で上位30%の大きさの動き、めずらしい順に最大8通貨）と円・ドルについて、AI（Claude）が毎朝ニュースを検索し、見つけた記事にもとづいて「いまの柱（ふだん何で動く通貨か）」「この日に何が変わったか」「読み解き（推測は「推測：」と書いて区別）」「次に見るところ」をまとめています。出典のある材料が見つからないときは「見つからず」と出し、推測で埋めません。金曜の分までそろったら、その週の全通貨のまとめも足します。数字や出来事は出典で確かめてください。</p>`;
 }
 function dayView() {
   const box = $('dyTbl'); if (!box || !AN) return;
@@ -680,7 +680,10 @@ function start(R) {
   summary(); render();
 }
 // 要因の分析（無くてもページは動く。先に届いたら start の描画で使い、後なら読み解きだけ描き直す）
-fetch('reasons.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { RS = j; if (S && AN) dayView(); }).catch(() => {});
+// 中身は Claude の定期実行が専用のブランチ（REASONS_URL）に足していく。取れなければ同じフォルダの reasons.json（手元の試し用）
+const REASONS_URL = 'https://raw.githubusercontent.com/icchy358/tse-stocks-dashboard/refs/heads/claude/reer-reasons-data/reer/reasons.json';
+const getJson = u => fetch(u, {cache: 'no-cache'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
+getJson(REASONS_URL).catch(() => getJson('reasons.json')).then(j => { RS = j; if (S && AN) dayView(); }).catch(() => {});
 fetch('strength_rates.json', {cache: 'no-cache'}).then(r => r.json()).then(start)
   .catch(() => { const m = $('sxMeta'); if (m) m.textContent = '強弱ランキングのデータを読み込めませんでした。ページを開き直してください。'; const s = $('sumDaily'); if (s) s.textContent = '強弱ランキングのデータを読み込めませんでした。'; });
 })();
