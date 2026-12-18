@@ -76,7 +76,8 @@ GitHub の Actions 画面の「reer-weekly」→「Run workflow」で、いつ�
 
 しくみ（API キーは使わない。icchy さんの Max の利用枠で動く）：
 
-- 調べるのは、Claude の予定タスク「為替の要因分析」（プロジェクト「AIローカル環境構築」、毎朝8時ごろ）。毎回新しい会話で、`reer/reasons_run.sh prep` → 調べる → `reer/reasons_run.sh push` の順に動く。調べる部分は下請け（Agent、Sonnet）に6件ずつ任せる。
+- 調べるのは、Claude の予定タスク「為替の要因分析」（プロジェクト「AIローカル環境構築」、毎朝7:52 JST）。毎回新しい会話で、`reer/reasons_run.sh prep` → 調べる → `reer/reasons_run.sh push` の順に動く。調べる部分は下請け（Agent、Claude Haiku 5.5）に6件ずつ任せる。
+- モデル：2026-12-16 の11件を Sonnet と Haiku で試し、手作業の記録と照らし合わせた結果、Haiku のほうが大事な材料を多く拾った（Sonnet は検索を1件1回で済ませてチリの利上げを見落とした）。その後、問い合わせ文で「1件ごとに2〜4回検索」を求めるようにした。icchy さんが 2026-12-18 に Haiku を選んだ。
 - 中身はデータ用ブランチ `claude/reer-reasons-data` の `reer/reasons.json` に足していく（`main` は汚さない）。ページは `raw.githubusercontent.com` からそれを読む（取れなければ同じフォルダの `reasons.json`。手元の試し用）。
 - `fetch_reasons.js --plan`：まだ・途中までの分の一覧（問い合わせ文つき）を作る。`--ingest`：答え（1件1ファイルの JSON）を確かめて取り込む。API は呼ばない。
 - 毎日の分（どの通貨）：`strength.js` の `pickTargets`。過去1年の1日の動きで上位30%の大きさだった通貨を、めずらしい順に最大8通貨と、円・ドルは毎日（過去1年で平均 1日9.4通貨）。ほかに「その日の為替市場全体」を1件。直近3営業日のうち、まだ・途中までの日を埋める。
