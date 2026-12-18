@@ -1,6 +1,224 @@
 {
- "updated": null,
- "by": null,
- "days": {},
+ "updated": "2026-12-17",
+ "by": "Claude（定期実行）",
+ "days": {
+  "2026-12-16": {
+   "checked": "2026-12-18T08:02:53.234Z",
+   "mix": false,
+   "market": {
+    "found": true,
+    "sources": [
+     {
+      "url": "https://www.fxstreet.com/news//forex-today-us-dollar-extends-rally-to-21-month-high-ahead-of-producer-inflation-data-202612150758",
+      "site": "fxstreet.com",
+      "title": "Forex Today: US Dollar extends rally to 21-month high ahead of producer inflation data",
+      "published": "2026-12-15"
+     },
+     {
+      "url": "https://www.poundsterlinglive.com/gbp-live-today/24054-pound-to-euro-and-dollar-uk-inflation-november-bank-of-england-hold",
+      "site": "poundsterlinglive.com",
+      "title": "Pound to euro and dollar: UK inflation November, Bank of England hold",
+      "published": "2026-12-16"
+     }
+    ],
+    "confidence": "medium",
+    "summary": "12/15は米ドル指数が約21か月ぶり高値となり、米連銀高官のタカ派発言と株安で買われた。12/16朝は英11月CPIが予想より低く、ポンドが下落。翌日の英中銀・ECB会合を控えた様子見も。ドルが堅調、欧州通貨は軟調。"
+   },
+   "items": {
+    "PLN": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://www.fxstreet.com/news/cee-fx-forint-favoured-as-nbh-and-cnb-expected-to-hold-rates-ing-202612140823",
+       "site": "fxstreet.com",
+       "title": "CEE FX: Forint favoured as NBH and CNB expected to hold rates - ING",
+       "published": "2026-12-14"
+      }
+     ],
+     "confidence": null,
+     "pillar": "ポーランド中銀の金利政策の見通しと、ユーロ圏・リスク選好の動きに左右されやすい。",
+     "next": "週内のポーランドのインフレ確報や中銀の姿勢を確認したい。",
+     "s": -0.705,
+     "big": 0.028
+    },
+    "CLP": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://riotimesonline.com/copper-markets-latam-monday-december-14-2026",
+       "site": "riotimesonline.com",
+       "title": "Copper markets LATAM Monday December 14 2026",
+       "published": "2026-12-14"
+      }
+     ],
+     "confidence": null,
+     "pillar": "主力輸出の銅の価格とドルの強弱に連動しやすい。",
+     "next": "銅価格とドル、米利上げ観測の動きを注視。",
+     "s": 1.541,
+     "big": 0.032
+    },
+    "CZK": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://www.fxstreet.com/news/cee-fx-forint-favoured-as-nbh-and-cnb-expected-to-hold-rates-ing-202612140823",
+       "site": "fxstreet.com",
+       "title": "CEE FX: Forint favoured as NBH and CNB expected to hold rates - ING",
+       "published": "2026-12-14"
+      }
+     ],
+     "confidence": null,
+     "pillar": "チェコ中銀の金利姿勢が材料で、先週は強いドルとリスク回避で売られた。11月に利上げ済みで様子見。",
+     "next": "12/17のチェコ中銀会合（据え置き予想）。",
+     "s": -0.446,
+     "big": 0.036
+    },
+    "GBP": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.poundsterlinglive.com/gbp-live-today/24054-pound-to-euro-and-dollar-uk-inflation-november-bank-of-england-hold",
+       "site": "poundsterlinglive.com",
+       "title": "Pound to euro and dollar: UK inflation November, Bank of England hold",
+       "published": "2026-12-16"
+      },
+      {
+       "url": "https://www.fxstreet.com/news//forex-today-us-dollar-extends-rally-to-21-month-high-ahead-of-producer-inflation-data-202612150758",
+       "site": "fxstreet.com",
+       "title": "Forex Today: US Dollar extends rally to 21-month high ahead of producer inflation data",
+       "published": "2026-12-15"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "英中銀の政策金利の見通しとインフレ指標に敏感。英中銀は政策金利4.00%で、利上げ観測がある。",
+     "change": "12/16に発表された英11月CPIは前年比3.6%と予想の3.7%を下回り、中銀予想3.8%も下回った。ガソリン下落が主因で、利上げ期待が後退しポンドが売られ対ドルで年初来安値を更新した。",
+     "view": "推測：利上げをほぼ織り込んでいた分、物価の下振れで失望売りが膨らみ、他通貨より下げが大きくなった。",
+     "next": "12/17の英中銀会合（利上げか据え置きか）。",
+     "s": -0.427,
+     "big": 0.052
+    },
+    "EUR": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.fxstreet.com/news//forex-today-us-dollar-extends-rally-to-21-month-high-ahead-of-producer-inflation-data-202612150758",
+       "site": "fxstreet.com",
+       "title": "Forex Today: US Dollar extends rally to 21-month high ahead of producer inflation data",
+       "published": "2026-12-15"
+      },
+      {
+       "url": "https://www.poundsterlinglive.com/gbp-live-today/24054-pound-to-euro-and-dollar-uk-inflation-november-bank-of-england-hold",
+       "site": "poundsterlinglive.com",
+       "title": "Pound to euro and dollar: UK inflation November, Bank of England hold",
+       "published": "2026-12-16"
+      }
+     ],
+     "confidence": "low",
+     "pillar": "ECBの利上げ姿勢とドルの強弱が主な材料。ECBは預金金利2.50%から引き上げが見込まれている。",
+     "change": "12/15は米ドル指数が約21か月ぶり高値となり、ユーロ/ドルは1.0750割れと2025年3月以来の安値をつけた。12/16は英CPI後にポンドも下げ、翌日のECB会合を控えていた。",
+     "view": "推測：ドル高とポンド安の地域連動に加え、会合前の持ち高調整でユーロも売られた。",
+     "next": "12/17のECB会合（0.25%利上げ予想）と米利上げ観測。",
+     "s": -0.36,
+     "big": 0.056
+    },
+    "KRW": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.mt.co.kr/en/economy/2026/12/15/2026121516572386546",
+       "site": "mt.co.kr",
+       "title": "mt.co.kr (Money Today English) won falls on Dec 15",
+       "published": "2026-12-15"
+      }
+     ],
+     "confidence": "low",
+     "pillar": "米国との金利差やドル高、外国人の株売買、リスク回避の動きで大きく動きやすい。",
+     "change": "12/15にウォンは1ドル1344ウォン台へ急落。米ウォール街のAI・半導体株安でリスク回避が強まり、外国人がKOSPIを8営業日連続で売り越してドル需要が増えた。この流れが12/16も続いたとみられる。",
+     "view": "推測：ドル高に加え、外国人の株売りに伴うドル買いが重なり、他通貨より下げ幅が大きくなった。12/16当日の個別材料は確認できていない。",
+     "next": "外国人の株売買とFRBの追加利上げ観測、米株の動きを確認したい。",
+     "s": -0.847,
+     "big": 0.085
+    },
+    "SEK": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.riksbank.se/en-gb/press-and-published/notices-and-press-releases/press-releases/2026/policy-rate-unchanged-at-2-per-cent/",
+       "site": "riksbank.se",
+       "title": "Policy rate unchanged at 2 per cent",
+       "published": "2026-12-16"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "リクスバンク（中央銀行）の政策金利の方針、インフレ動向、世界的なドル相場やリスク心理に左右される。",
+     "change": "12/16にリクスバンクは政策金利を2%に据え置いた。発表文では景気の強まりや企業コスト増、今年のクローナ安で物価上昇圧力が高まるとの趣旨が示された。",
+     "view": "推測：据え置きで利上げの強い示唆がなく、ドル全面高の流れにクローナが押された面が大きい。市場予想との差は確認できていない。",
+     "next": "リクスバンクの次回会合と物価指標、ドル相場の行方を見たい。",
+     "s": -0.628,
+     "big": 0.101
+    },
+    "RON": {
+     "found": false,
+     "sources": [],
+     "confidence": null,
+     "s": -0.374,
+     "big": 0.101
+    },
+    "JPY": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://www.koreatimes.co.kr/world/20261209/us-dollar-holds-near-21-month-high-as-markets-await-fed-decision",
+       "site": "koreatimes.co.kr",
+       "title": "US dollar holds near 21-month high as markets await Fed decision",
+       "published": "2026-12-09"
+      }
+     ],
+     "confidence": null,
+     "pillar": "日米の金利差、日本の景気、為替介入への警戒が主な材料。ドル円は160円台と円安水準にある。",
+     "next": "160円を大きく超える円安局面での政府・日銀の介入の有無を注視したい。",
+     "s": 0.048,
+     "big": 0.851
+    },
+    "USD": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.mt.co.kr/en/economy/2026/12/15/2026121516572386546",
+       "site": "mt.co.kr",
+       "title": "mt.co.kr (Money Today English) won falls on Dec 15",
+       "published": "2026-12-15"
+      },
+      {
+       "url": "https://www.koreatimes.co.kr/world/20261209/us-dollar-holds-near-21-month-high-as-markets-await-fed-decision",
+       "site": "koreatimes.co.kr",
+       "title": "US dollar holds near 21-month high as markets await Fed decision",
+       "published": "2026-12-09"
+      }
+     ],
+     "confidence": "low",
+     "pillar": "FRBの利上げ観測と米国の堅調な成長による金利面の優位、リスク回避時の逃避買いが支えている。",
+     "change": "12/15にドル指数が106を超え、昨年3月以来の高さとなった。FRBの追加利上げ観測と、AI・半導体株安によるリスク回避が背景。12/16もドル買いが続いた。",
+     "view": "推測：リスク回避と米金利の高止まりが重なり、ユーロなど主要通貨が売られてドルが上昇した。12/16当日の固有の材料は確認できていない。",
+     "next": "米物価・雇用指標とFRBの追加利上げ観測、米株の動きに注目。",
+     "s": 0.241,
+     "big": 0.278
+    }
+   },
+   "want": [
+    "PLN",
+    "CLP",
+    "CZK",
+    "GBP",
+    "EUR",
+    "KRW",
+    "SEK",
+    "RON",
+    "JPY",
+    "USD"
+   ],
+   "complete": true
+  }
+ },
  "weeks": {}
 }
