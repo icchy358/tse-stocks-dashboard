@@ -146,15 +146,15 @@ function analyzer(S, M) {
   }
   return {at, area, AREAS};
 }
-/* 理由をニュースで調べる通貨を選ぶ（fetch_reasons.js が使う。数がそのまま費用になる）。
- * 過去1年の1日の動きで上位10%の大きさだった通貨を、めずらしい順に最大 PICK_MAX 通貨。円とドルは上位30%なら加える。
+/* 要因をニュースで調べる通貨を選ぶ（fetch_reasons.js が使う。数がそのまま費用になる）。
+ * 過去1年の1日の動きで上位30%の大きさだった通貨を、めずらしい順に最大 PICK_MAX 通貨。円とドルは毎日加える（最大10通貨）。
  * ドル・ユーロに固定の通貨と、取り先が切り替わった日（動きが時刻のずれで出る）は調べない。 */
-const PICK_MAX = 8, PICK_BIG = 0.1, PICK_MUST = ['JPY', 'USD'], PICK_MUST_BIG = 0.3;
+const PICK_MAX = 8, PICK_BIG = 0.3, PICK_MUST = ['JPY', 'USD'];
 function pickTargets(S, a) {
   if (!a || a.mix) return [];
   const rows = a.rows.filter(r => r && r.peg < 0 && r.big != null);
-  const out = rows.filter(r => r.big <= PICK_BIG).sort((x, y) => x.big - y.big || Math.abs(y.s) - Math.abs(x.s)).slice(0, PICK_MAX);
-  for (const c of PICK_MUST) { const r = rows.find(x => S.currencies[x.i] === c); if (r && r.big <= PICK_MUST_BIG && !out.includes(r)) out.push(r); }
+  const out = rows.filter(r => r.big <= PICK_BIG && !PICK_MUST.includes(S.currencies[r.i])).sort((x, y) => x.big - y.big || Math.abs(y.s) - Math.abs(x.s)).slice(0, PICK_MAX);
+  for (const c of PICK_MUST) { const r = rows.find(x => S.currencies[x.i] === c); if (r) out.push(r); }
   return out.map(r => ({code: S.currencies[r.i], i: r.i, s: r.s, big: r.big, top: r.top, parts: r.parts}));
 }
 if (typeof module !== 'undefined') { module.exports = {scores, build, rankOf, sizeOf, diagnose, PERIODS, analyzer, pickTargets}; return; }
@@ -454,7 +454,7 @@ function summary() {
 // 内訳の名前と色。並びの順に、帯の中で左から右へ積む（色はとなり同士が見分けやすい順に検査済み）
 const PART = {usd: ['ドルにつられて', '--p1'], risk: ['市場の空気', '--p2'], rate: ['米国の金利', '--p3'], oil: ['原油', '--p4'], area: ['地域そろって', '--p5'], own: ['その国だけ', '--p0']};
 const PORDER = ['usd', 'risk', 'rate', 'oil', 'area', 'own'];
-let AN = null, dyAll = false, RS = null; // RS：reasons.json（ニュースの裏付け。無ければ出さない）
+let AN = null, dyAll = false, RS = null; // RS：reasons.json（要因の分析。無ければ出さない）
 const pctTop = b => `1年で上位${Math.max(1, Math.round(b * 100))}%`;
 const topText = r => r.top === 'peg' ? `固定相手（${sn(r.peg)}）と同じ` : r.top === 'small' ? 'ふだんより小さい動き' : r.top === 'none' ? '内訳なし（1年分のデータが無い）' : PART[r.top][0];
 function airText(a, short) {
@@ -490,20 +490,46 @@ function srcHtml(list) {
     return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(x.title || '')}">${esc(x.site || '出典')}${d}</a>`; }).filter(Boolean);
   return a.length ? `<span class="src">出典：${a.join('、')}</span>` : '';
 }
-function newsView(a) { // ニュースの裏付け：AI が毎朝ニュースを検索し、出典つきで理由をまとめたもの（reasons.json）
-  const box = $('dyNews'); if (!box) return;
-  if (!RS || !RS.days || !Object.keys(RS.days).length) { box.hidden = true; return; } // キーを登録するまでは空なので出さない
-  box.hidden = false;
-  const keys = Object.keys(RS.days).sort(), first = keys[0], d = RS.days[a.date];
+const FX_PARTS = [['pillar', 'いまの柱'], ['change', null], ['view', '読み解き'], ['next', '次に見るところ']];
+function factorHtml(x, head, when, market) { // 1通貨（または市場全体）の要因：いまの柱／この日／読み解き／次に見るところ＋出典
   let body;
-  if (a.mix || (d && d.mix)) body = '<p class="sub">取り先が切り替わった日なので、理由は調べていません。</p>';
-  else if (!d) body = `<p class="sub">${first && a.date < first ? `理由は ${jd(first)} の分からつけています。` : 'この日の理由はまだ調べていません（毎朝10時半ごろに前の日の分を足します）。'}</p>`;
-  else {
-    const mk = d.market, items = Object.entries(d.items || {}).map(([c, x]) => ({c, i: S.currencies.indexOf(c), ...x})).filter(x => x.i >= 0).sort((x, y) => Math.abs(y.s) - Math.abs(x.s));
-    const line = (x, label) => `<li>${label}：${x.found ? esc(x.reason) + ' ' + srcHtml(x.sources) : '<span class="sub">理由は見つからず</span>'}</li>`;
-    body = `<ul class="dynl">${mk ? line(mk, '<b>市場全体</b>') : ''}${items.map(x => line(x, `<b>${x.c}</b> ${esc(sn(x.i))} <span class="num ${x.s < 0 ? 'neg' : ''}">${fmt(x.s)}</span>`)).join('')}</ul>`;
+  if (x.note === 'api_error') body = '<p class="sub">調べる途中でエラーになり、まとめられませんでした。</p>';
+  else if (market) body = x.found && x.summary ? `<p>${esc(x.summary)}</p>` : '<p class="sub">出典のある材料は見つからず</p>';
+  else body = '<dl class="fx">' + FX_PARTS.map(([k, lab]) => {
+    if (k === 'change' && !x.found) return `<dt>${when}</dt><dd class="sub">出典のある材料は見つからず</dd>`;
+    return x[k] ? `<dt>${lab || when}</dt><dd>${esc(x[k])}</dd>` : '';
+  }).join('') + '</dl>';
+  const low = x.confidence === 'low' && x.found ? '<span class="sub">（AI の自己評価：確からしさ低め）</span>' : '';
+  return `<details class="dyc" open><summary>${head}</summary>${body}<div class="dysrc">${srcHtml(x.sources)}${low}</div></details>`;
+}
+function weekFor(date) { // 選んだ日の直前に終わった週のまとめ（2週より前のものは出さない）
+  if (!RS || !RS.weeks) return null;
+  const ks = Object.keys(RS.weeks).filter(k => k <= date).sort(), k = ks[ks.length - 1];
+  return k && Date.parse(date) - Date.parse(k) <= 14 * 864e5 ? RS.weeks[k] : null;
+}
+function newsView(a) { // 要因の分析：AI が毎朝ニュースを検索し、出典つきでまとめたもの（reasons.json）
+  const box = $('dyNews'); if (!box) return;
+  const nDays = RS && RS.days ? Object.keys(RS.days).length : 0, nWeeks = RS && RS.weeks ? Object.keys(RS.weeks).length : 0;
+  if (!nDays && !nWeeks) { box.hidden = true; return; } // キーを登録するまでは空なので出さない
+  box.hidden = false;
+  const keys = nDays ? Object.keys(RS.days).sort() : [], first = keys[0], d = nDays ? RS.days[a.date] : null;
+  const head = (c, i, s, pre) => `${pre || ''}<b>${c}</b> ${esc(sn(i))} <span class="num ${s < 0 ? 'neg' : ''}">${fmt(s)}</span>`;
+  const list = (items, by) => Object.entries(items || {}).map(([c, x]) => ({c, i: S.currencies.indexOf(c), ...x})).filter(x => x.i >= 0).sort(by);
+  let body;
+  if (a.mix || (d && d.mix)) body = '<p class="sub">取り先が切り替わった日なので、要因は調べていません。</p>';
+  else if (!d) body = `<p class="sub">${first && a.date < first ? `要因は ${jd(first)} の分からつけています。` : 'この日の要因はまだ調べていません（毎朝10時すぎに、最新の1日分を足します）。'}</p>`;
+  else body = (d.market ? factorHtml(d.market, '<b>市場全体</b>', 'この日', true) : '') +
+    list(d.items, (x, y) => Math.abs(y.s) - Math.abs(x.s)).map(x => factorHtml(x, head(x.c, x.i, x.s) + (x.big != null ? ` <small class="sub">${pctTop(x.big)}の大きさ</small>` : ''), 'この日')).join('');
+  const w = weekFor(a.date);
+  let wk = '';
+  if (w) {
+    const all = list(w.items, (x, y) => x.rank - y.rank), peg = all.filter(x => x.peg), rest = all.filter(x => !x.peg);
+    wk = `<details class="dywk"><summary>1週間のまとめ（${md(w.from)}→${md(w.to)}・強い順に${rest.length}通貨${w.complete ? '' : '・調べ途中'}）</summary>` +
+      (w.market ? factorHtml(w.market, '<b>市場全体</b>', 'この1週間', true) : '') +
+      rest.map(x => factorHtml(x, head(x.c, x.i, x.s, `<span class="num">${x.rank}位</span> `), 'この1週間')).join('') +
+      (peg.length ? `<p class="sub dypeg">固定の通貨（固定先と同じ動きなので調べていません）：${peg.map(x => `${x.c}（${esc(x.peg)}）`).join('、')}</p>` : '') + '</details>';
   }
-  box.innerHTML = `<h3 class="dysub">ニュースの裏付け</h3>${body}<p class="note">1年で上位10%に入る大きさで動いた通貨（と、上位30%の大きさの円・ドル）について、AI（Claude Haiku）が毎朝ニュースを検索し、出典の記事がその動きと結びつけている理由だけを1行にまとめています。見つからないときは「理由は見つからず」と出します。内容は出典で確かめてください。</p>`;
+  box.innerHTML = `<h3 class="dysub">要因の分析（ニュースの裏付けつき）</h3>${body}${wk}<p class="note">この日に大きく動いた通貨（1年で上位30%の大きさの動き、めずらしい順に最大8通貨）と円・ドルについて、AI（Claude Haiku）が毎朝ニュースを検索し、見つけた記事にもとづいて「いまの柱（ふだん何で動く通貨か）」「この日に何が変わったか」「読み解き（推測は「推測：」と書いて区別）」「次に見るところ」をまとめています。出典のある材料が見つからないときは「見つからず」と出し、推測で埋めません。月曜には前の週の全通貨のまとめも足します。数字や出来事は出典で確かめてください。</p>`;
 }
 function dayView() {
   const box = $('dyTbl'); if (!box || !AN) return;
@@ -566,7 +592,7 @@ function dyHowHtml() {
 <p><b>ドルにつられて</b>：その通貨がふだんドルとどれだけ一緒に動くか × その日のドルの動き。新興国の通貨の多くは、ドルに合わせて動くよう国が管理しています。</p>
 <p><b>市場の空気</b>：資源国・新興国などの通貨（${RISK_ON.map(c => esc(sn(S.currencies.indexOf(c)))).join('・')}）の平均から、円・スイスフランの平均を引いた値。不安が強い日はマイナス（円・スイスフランが買われる）、リスクを取る日はプラスになりやすい。その通貨がふだんこれとどれだけ一緒に動くか × その日の値です。</p>
 <p><b>地域そろって</b>：ドルと市場の空気の分を除いたあと、同じ地域のほかの通貨がそろって動いた分。<br>${area}</p>
-<p><b>その国だけ</b>：残りの分。金利や物価の発表、中央銀行、政治など、その国の事情が考えられますが、統計だけでは何があったかまでは分からないので、大きく動いた通貨は上の「ニュースの裏付け」で理由を出典つきで示します。</p>
+<p><b>その国だけ</b>：残りの分。金利や物価の発表、中央銀行、政治など、その国の事情が考えられますが、統計だけでは何があったかまでは分からないので、大きく動いた通貨は上の「要因の分析」で、ニュースから出典つきで示します。</p>
 <p><b>見積もり方</b>：基準日の前の約250営業日（約1年）の動きから、最小二乗法で「ふだんどれだけ一緒に動くか」を求めています。1日に3%を超えて動いた日と、取り先が切り替わった日は見積もりから外しています。ドルやユーロに値段を固定している7通貨は、固定相手と同じ動きなので内訳を出しません。直近1年で試すと、1日の動きのおよそ8割は「その国だけ」に入ります。</p>`;
 }
 function render() {
@@ -653,7 +679,7 @@ function start(R) {
     FI = a; RI = b; EX = EX.filter(j => j !== FI && j !== RI); showM = showR = true; room(); pmHover = null; render(); });
   summary(); render();
 }
-// ニュースの裏付け（無くてもページは動く。先に届いたら start の描画で使い、後なら読み解きだけ描き直す）
+// 要因の分析（無くてもページは動く。先に届いたら start の描画で使い、後なら読み解きだけ描き直す）
 fetch('reasons.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { RS = j; if (S && AN) dayView(); }).catch(() => {});
 fetch('strength_rates.json', {cache: 'no-cache'}).then(r => r.json()).then(start)
   .catch(() => { const m = $('sxMeta'); if (m) m.textContent = '強弱ランキングのデータを読み込めませんでした。ページを開き直してください。'; const s = $('sumDaily'); if (s) s.textContent = '強弱ランキングのデータを読み込めませんでした。'; });

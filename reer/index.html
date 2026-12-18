@@ -265,10 +265,20 @@ a{color:var(--pos)}
 .dydays b{white-space:nowrap;min-width:4.5em}
 .dynews{border:1px solid var(--rule);border-radius:10px;padding:4px 14px 2px;margin:0 0 14px;background:var(--soft)}
 .dynews .dysub{margin:10px 0 6px}
-.dynl{margin:0;padding-left:1.2em;font-size:14px;line-height:1.7}
-.dynl li{margin:2px 0}
-.dynl .src{font-size:12px;color:var(--sub);margin-left:4px;white-space:nowrap}
-.dynl .src a{color:inherit}
+.dyc{border-top:1px solid var(--rule);padding:6px 0 4px}
+.dyc>summary{cursor:pointer;font-size:14px;line-height:1.6}
+.dyc>p{margin:4px 0 0;font-size:13.5px;line-height:1.7}
+.dyc dl.fx{display:grid;grid-template-columns:7.5em 1fr;gap:2px 10px;margin:4px 0 0;font-size:13.5px;line-height:1.7}
+.dyc dt{color:var(--sub)}
+.dyc dd{margin:0}
+.dysrc{font-size:12px;color:var(--sub);margin-top:2px}
+.dysrc .src{font-size:12px;margin:0 6px 0 0}
+.dysrc .src a{color:inherit}
+.dywk{border-top:1px solid var(--rule);padding:8px 0 4px;margin-top:4px}
+.dywk>summary{cursor:pointer;font-weight:600;font-size:14px}
+.dywk .dyc{margin-left:4px}
+.dypeg{font-size:13px;margin:6px 0 0}
+@media(max-width:600px){.dyc dl.fx{grid-template-columns:1fr;gap:0}.dyc dt{margin-top:4px}}
 .dynews .note{font-size:12px}
 /* 2026-12-16 通貨ペアの総当たり表 */
 .sxchk{font-size:14px;color:var(--sub);display:inline-flex;align-items:center;gap:6px;cursor:pointer}

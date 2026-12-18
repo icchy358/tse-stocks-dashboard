@@ -28,7 +28,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: 為替レートを取り足す
@@ -38,11 +38,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # 大きく動いた通貨の理由を、AI（Claude Haiku）にニュースを検索させて出典つきでまとめる（reer/fetch_reasons.js）。
+      # 通貨ごとの要因（柱・その日に何が変わったか・読み解き・次に見るところ）を、AI（Claude Haiku）にニュースを検索させて
+      # 出典つきでまとめる（reer/fetch_reasons.js）。毎日は大きく動いた通貨と円・ドル、週に1回は全通貨。
       # キー（Secrets の ANTHROPIC_API_KEY）が無いときと、ブランチへの push で動いたときは、API を呼ばずに終わる。
-      # 失敗しても為替レートの保存は続ける。
-      - name: ニュースの裏付けをつける
+      # 失敗しても、時間切れでも、為替レートの保存は続ける（要因は1件ごとに保存するので、そこまでの分は残る）。
+      - name: 要因の分析をつける
         continue-on-error: true
+        timeout-minutes: 40
         env:
           ANTHROPIC_API_KEY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.ANTHROPIC_API_KEY || '' }}
         run: |
@@ -58,7 +60,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reer/strength_rates.json
           if [ -f reer/reasons.json ]; then git add reer/reasons.json; fi
-          git commit -m "strength: 為替レートと理由を自動で取り足し $(date -u +%Y-%m-%d)"
+          git commit -m "strength: 為替レートと要因の分析を自動で取り足し $(date -u +%Y-%m-%d)"
           # 同じ時間帯に別の自動更新（reer-weekly）が保存していても重ならないよう、取り込んでから送る
           ok=0
           for i in 1 2 3; do
