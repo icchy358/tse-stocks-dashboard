@@ -47,7 +47,7 @@
      "s": -1.919,
      "big": 0.004,
      "note": "not_found",
-     "late": 1
+     "late": 2
     },
     "KRW": {
      "found": true,
@@ -119,7 +119,7 @@
      "s": -0.716,
      "big": 0.105,
      "note": "not_found",
-     "late": 1
+     "late": 2
     },
     "CLP": {
      "found": true,
@@ -173,7 +173,7 @@
      "s": 0.848,
      "big": 0.165,
      "note": "not_found",
-     "late": 1
+     "late": 2
     },
     "PHP": {
      "found": false,
@@ -191,7 +191,7 @@
      "s": 0.381,
      "big": 0.181,
      "note": "not_found",
-     "late": 1
+     "late": 2
     },
     "KWD": {
      "found": false,
@@ -209,7 +209,7 @@
      "s": 0.308,
      "big": 0.181,
      "note": "not_found",
-     "late": 1
+     "late": 2
     },
     "JPY": {
      "found": true,
@@ -272,7 +272,7 @@
     "JPY",
     "USD"
    ],
-   "complete": false
+   "complete": true
   },
   "2026-12-16": {
    "checked": "2026-12-19T23:05:56.613Z",
