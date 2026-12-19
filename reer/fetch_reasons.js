@@ -229,7 +229,10 @@ function ingest(planFile, dir) {
       else if (r.note === 'no_valid_source') { cnt.noSource++; problems.push(j.id + '：使える出典なし'); }
       else if (r.found) cnt.found++; else cnt.notFound++; }
     const rec = record(r), old = j.key === '_market' ? slot.market : slot.items[j.key];
-    if (RETRY_NOTES.includes(rec.note) || rec.note === 'not_found') rec.tries = ((old && old.tries) || 0) + 1; // 答えが無い・読めない・材料なしは数え、TRIES／LATE_TRIES 回で諦める
+    if (old && old.tries) rec.tries = old.tries; // 答えが無い・読めない回数（tries）と、材料なしの回数（late）は別に数える
+    if (old && old.late) rec.late = old.late;
+    if (RETRY_NOTES.includes(rec.note)) rec.tries = (rec.tries || 0) + 1; // TRIES 回で諦める
+    if (rec.note === 'not_found') rec.late = (rec.late || 0) + 1; // LATE_TRIES 回で諦める
     if (j.key === '_market') slot.market = rec;
     else slot.items[j.key] = j.kind === 'day' ? {...rec, s: round(j.s), big: Math.round(j.big * 1000) / 1000} : {...rec, s: round(j.s), rank: j.rank, n: j.n};
     slot.checked = new Date().toISOString();
@@ -256,7 +259,7 @@ function save(out, T) {
 }
 const RETRY_NOTES = ['no_answer', 'parse_error', 'api_error'];
 const retry = x => !x || (RETRY_NOTES.includes(x.note) && (x.tries || 0) < TRIES); // まだ調べ直す項目か
-const retryDay = x => retry(x) || (x.note === 'not_found' && (x.tries || 0) < LATE_TRIES); // 毎日の分は「材料なし」も1回だけ調べ直す
+const retryDay = x => retry(x) || (x.note === 'not_found' && (x.late || 0) < LATE_TRIES); // 毎日の分は「材料なし」も1回だけ調べ直す
 const dayDone = d => [d.market, ...(d.want || []).map(c => d.items[c])].every(x => x && !retryDay(x)); // その日の分が全部そろったか（保存した complete は前の決まりで付けたものもあるので、毎回数え直す）
 const round = v => v == null ? null : Math.round(v * 1000) / 1000;
 const weekSize = d => { const a = R.days[d.from], b = R.days[d.to]; return a && b ? scores(a, b).filter(v => v != null).length : null; };

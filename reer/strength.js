@@ -493,7 +493,7 @@ function srcHtml(list) {
 const FX_PARTS = [['pillar', 'いまの柱'], ['change', null], ['view', '読み解き'], ['next', '次に見るところ']];
 function factorHtml(x, head, when, market) { // 1通貨（または市場全体）の要因：いまの柱／この日／読み解き／次に見るところ＋出典
   let body;
-  const none = x.note === 'not_found' && (x.tries || 0) < 2 ? '出典のある材料はまだ見つからず（記事が検索に載るまで1日ほどかかるので、次の朝にもう一度調べます）' : '出典のある材料は見つからず';
+  const none = x.note === 'not_found' && (x.late || 0) < 2 ? '出典のある材料はまだ見つからず（記事が検索に載るまで1日ほどかかるので、次の朝にもう一度調べます）' : '出典のある材料は見つからず';
   if (x.note === 'api_error') body = '<p class="sub">調べる途中でエラーになり、まとめられませんでした。</p>';
   else if (market) body = x.found && x.summary ? `<p>${esc(x.summary)}</p>` : `<p class="sub">${none}</p>`;
   else body = '<dl class="fx">' + FX_PARTS.map(([k, lab]) => {
