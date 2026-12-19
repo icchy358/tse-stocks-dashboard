@@ -9,6 +9,7 @@
  *              固定の通貨を除く全通貨と市場全体
  *   2. 定期実行の Claude が、一覧の1件ずつ Web 検索で調べ、答えを <答えのフォルダ>/<id>.json に書く
  *   3. --ingest：答えを確かめて reasons.json に取り込む（形・長さ・出典の URL を確かめる。出典の無い答えは「見つからず」）
+ *      毎日の分で材料が見つからなかった項目は、次の回にもう1回だけ調べ直す（記事が検索に載るまで1日ほどかかるため）
  * 4項目：柱（その通貨を動かす主な要因）／この日（この週）に何が変わったか／読み解き（推測は「推測：」）／次に見るところ。
  *
  * 使い方：
@@ -28,6 +29,7 @@ const SEARCHES = 4; // 1件あたりの Web 検索の上限（問い合わせ文
 const MIN_SEARCHES = 2; // 1件あたりの Web 検索の下限（試しで、検索を1回で済ませて大きな材料を見落とした件があったため）
 const MAX_JOBS = 60; // 1回の一覧に入れる件数の上限（利用枠の上限。残りは次の回）
 const TRIES = 3; // 答えが無い・読めなかった項目を調べ直す回数の上限
+const LATE_TRIES = 2; // 毎日の分で「材料なし」だった項目を調べる回数（初回の朝は前日の記事がまだ検索に載っていないことが多い。2026-12-19 の初回で 12/17 は10件中2件しか見つからなかった）
 const WEEKS_KEEP = 120; // 週まとめを何週分残すか
 const DAYS_BACK = 3; // 要因が無い日・途中までの日を、直近から何営業日さかのぼって埋めるか
 const KEEP_DAYS = 800; // これより古い日の要因は消す（ファイルを大きくしない）
@@ -63,6 +65,7 @@ const RULES = `Rules:
 - Facts in "pillar_ja" and "change_ja" must come from pages you found in this search. Never state a figure or event you did not see in a source.
 - The window events in "change_ja" must be published between the day before the window and the day after the window ends.
 - Before deciding that nothing happened, make sure you searched for this currency's central bank decisions and main data releases in the window.
+- When you mention an interest-rate gap, name both countries correctly (this currency's country and the other one).
 - If you find nothing in the window that sources tie to this currency, set "found" to false, leave "change_ja" and "view_ja" empty, and fill "pillar_ja" and "next_ja" only if your sources support them.
 - List only pages you actually saw in your search results or opened, at most 3, the most useful first. Copy each URL exactly; never build or guess a URL.
 - Reply with JSON only, no other text:
@@ -186,14 +189,14 @@ function planJobs(out) {
   if (!argOf('--week')) {
     let days;
     if (argOf('--date')) { const t = S.all.indexOf(argOf('--date')); if (t < 1) throw new Error('その日のレートがありません: ' + argOf('--date')); days = [t]; }
-    else { days = []; for (let t = T - 1; t >= Math.max(1, T - DAYS_BACK); t--) { const d = out.days[S.all[t]]; if (!d || (!d.mix && !d.complete)) days.push(t); } }
+    else { days = []; for (let t = T - 1; t >= Math.max(1, T - DAYS_BACK); t--) { const d = out.days[S.all[t]]; if (!d || (!d.mix && !dayDone(d))) days.push(t); } }
     for (const t of days) {
       const a = A.at(t), date = S.all[t], prev = S.all[t - 1], have = argOf('--date') ? null : out.days[date];
       if (a.mix) { jobs.push({kind: 'day', date, skip: 'mix'}); continue; }
       const picks = pickTargets(S, a), want = picks.map(x => x.code);
       const list = [{kind: 'day', date, want, key: '_market', prompt: marketPrompt(a, prev, date)},
         ...picks.map(x => ({kind: 'day', date, want, key: x.code, s: x.s, big: x.big, prompt: currencyPrompt(x, prev, date)}))];
-      jobs.push(...list.filter(j => !have || retry(j.key === '_market' ? have.market : have.items[j.key])));
+      jobs.push(...list.filter(j => !have || retryDay(j.key === '_market' ? have.market : have.items[j.key])));
     }
   }
   // 週まとめ（終わった週を1回だけ。途中までの週は、残りだけ調べる）
@@ -221,11 +224,15 @@ function ingest(planFile, dir) {
     let r;
     if (!fs.existsSync(f)) { r = {found: false, sources: [], note: 'no_answer'}; cnt.missing++; problems.push(j.id + '：答えなし'); }
     else { r = checkAnswer(fs.readFileSync(f, 'utf8'));
+      if (j.kind === 'day' && !r.found && !r.note) r.note = 'not_found'; // 毎日の分の「材料なし」は、次の回にもう1回調べる
       if (r.note === 'parse_error') { cnt.bad++; problems.push(j.id + '：JSON を読めない'); }
       else if (r.note === 'no_valid_source') { cnt.noSource++; problems.push(j.id + '：使える出典なし'); }
       else if (r.found) cnt.found++; else cnt.notFound++; }
     const rec = record(r), old = j.key === '_market' ? slot.market : slot.items[j.key];
-    if (RETRY_NOTES.includes(rec.note)) rec.tries = ((old && old.tries) || 0) + 1; // 答えが無い・読めないは数え、TRIES 回で諦める
+    if (old && old.tries) rec.tries = old.tries; // 答えが無い・読めない回数（tries）と、材料なしの回数（late）は別に数える
+    if (old && old.late) rec.late = old.late;
+    if (RETRY_NOTES.includes(rec.note)) rec.tries = (rec.tries || 0) + 1; // TRIES 回で諦める
+    if (rec.note === 'not_found') rec.late = (rec.late || 0) + 1; // LATE_TRIES 回で諦める
     if (j.key === '_market') slot.market = rec;
     else slot.items[j.key] = j.kind === 'day' ? {...rec, s: round(j.s), big: Math.round(j.big * 1000) / 1000} : {...rec, s: round(j.s), rank: j.rank, n: j.n};
     slot.checked = new Date().toISOString();
@@ -239,7 +246,7 @@ function ingest(planFile, dir) {
 function save(out, T) {
   const ok = x => x && !retry(x);
   // 全部そろったか（上限や失敗で途中までなら、次回に残りだけ調べる）
-  for (const d of Object.values(out.days)) if (!d.mix) d.complete = !!ok(d.market) && (d.want || []).every(c => ok(d.items[c]));
+  for (const d of Object.values(out.days)) if (!d.mix) d.complete = dayDone(d);
   for (const d of Object.values(out.weeks)) { const want = weekSize(d); d.complete = !!ok(d.market) && want != null && Object.values(d.items).filter(ok).length >= want; }
   const cutDay = S.all[Math.max(0, T - KEEP_DAYS)];
   for (const k of Object.keys(out.days)) if (k < cutDay) delete out.days[k];
@@ -252,6 +259,8 @@ function save(out, T) {
 }
 const RETRY_NOTES = ['no_answer', 'parse_error', 'api_error'];
 const retry = x => !x || (RETRY_NOTES.includes(x.note) && (x.tries || 0) < TRIES); // まだ調べ直す項目か
+const retryDay = x => retry(x) || (x.note === 'not_found' && (x.late || 0) < LATE_TRIES); // 毎日の分は「材料なし」も1回だけ調べ直す
+const dayDone = d => [d.market, ...(d.want || []).map(c => d.items[c])].every(x => x && !retryDay(x)); // その日の分が全部そろったか（保存した complete は前の決まりで付けたものもあるので、毎回数え直す）
 const round = v => v == null ? null : Math.round(v * 1000) / 1000;
 const weekSize = d => { const a = R.days[d.from], b = R.days[d.to]; return a && b ? scores(a, b).filter(v => v != null).length : null; };
 
