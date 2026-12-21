@@ -848,7 +848,7 @@
    "complete": true
   },
   "2026-12-18": {
-   "checked": "2026-12-19T23:05:56.612Z",
+   "checked": "2026-12-21T05:00:59.187Z",
    "mix": false,
    "market": {
     "found": true,
@@ -898,23 +898,17 @@
      "found": false,
      "sources": [
       {
-       "url": "https://www.thestar.com.my/news/world/2026/12/12/roundup-trkiye-holds-key-rate-at-36-pct-as-energy-shock-clouds-inflation-outlook",
-       "site": "thestar.com.my",
-       "title": "Roundup: Turkiye holds key rate at 36 pct as energy shock clouds inflation outlook",
-       "published": "2026-12-12"
-      },
-      {
-       "url": "https://continuumeconomics.com/a/93115b79/turkiye-mpc-preview-easing-cycle-will-continue-on-january-22",
-       "site": "continuumeconomics.com",
-       "title": "Turkiye MPC preview: easing cycle will continue on January 22",
-       "published": null
+       "url": "https://www.turkiyetoday.com/business/turkiyes-central-bank-keeps-policy-rate-unchanged-at-36-3234243",
+       "site": "turkiyetoday.com",
+       "title": "Türkiye's central bank keeps policy rate unchanged at 36%",
+       "published": "2026-12-10"
       }
      ],
      "confidence": null,
-     "pillar": "政策金利は36%で据え置かれ、インフレが30%前後と高いため、金融を引き締めた状態が続いている。エネルギー価格の上昇も懸念材料。",
-     "next": "次回会合の日付は確認できないが、1月22日の会合で利下げが続くとの予想がある。",
+     "pillar": "政策金利は36%で据え置きが続き、利下げには慎重な姿勢。インフレの鈍化が中心の論点。",
+     "next": "次回の金融政策会合と月次インフレ統計の発表日を確認する。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": -0.632,
      "big": 0.016
     },
@@ -924,15 +918,15 @@
       {
        "url": "https://pravasinewsdaily.com/2026/12/12/kuwait-central-bank-raises-discount-rate/",
        "site": "pravasinewsdaily.com",
-       "title": "Kuwait Central Bank Raises Discount Rate",
+       "title": "Kuwait Central Bank raises discount rate",
        "published": "2026-12-12"
       }
      ],
      "confidence": null,
-     "pillar": "クウェートの中央銀行が割引金利を4%に引き上げ、金利面の引き締めが材料になっている。",
-     "next": "次回の決定会合の日程は今回の検索では確認できなかった。",
+     "pillar": "中央銀行は12月10日に割引金利を3.5%から4%へ引き上げ、ディナールの魅力と物価抑制を狙う。",
+     "next": "次回の中央銀行の金利判断と物価統計の発表を確認する。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": 0.619,
      "big": 0.016
     },
@@ -1012,23 +1006,17 @@
      "found": false,
      "sources": [
       {
-       "url": "https://www.fxstreet.com/news/swedish-krona-less-hawkish-riksbank-limits-gains-commerzbank-202612171259",
-       "site": "fxstreet.com",
-       "title": "Swedish krona: less hawkish Riksbank limits gains (Commerzbank)",
-       "published": "2026-12-17"
-      },
-      {
        "url": "https://www.fxstreet.com/news/swedish-krona-riksbank-signals-later-rate-hike-nomura-202612161232",
        "site": "fxstreet.com",
-       "title": "Swedish krona: Riksbank signals later rate hike (Nomura)",
+       "title": "Swedish Krona: Riksbank signals later rate hike - Nomura",
        "published": "2026-12-16"
       }
      ],
      "confidence": null,
-     "pillar": "スウェーデン中央銀行の政策金利は2%。インフレの見通しと利上げの時期が通貨の主な材料になる。",
-     "next": "次の利上げは2027年入り後とみられ、その時期が焦点。",
+     "pillar": "政策金利は2%。インフレ圧力と通貨の弱さを見ながら、次の利上げ時期を探る段階。",
+     "next": "次回の金融政策会合（2月）と物価統計の発表を確認する。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": 0.671,
      "big": 0.085
     },
@@ -1036,23 +1024,17 @@
      "found": false,
      "sources": [
       {
-       "url": "https://boi.org.il/en/communication-and-publications/press-releases/the-monetary-committee-decides-on-november-23-2026-to-keep-the-interest-rate-unchanged-at-325-percent/",
-       "site": "boi.org.il",
-       "title": "Bank of Israel: Monetary Committee keeps interest rate unchanged at 3.25% (Nov 23, 2026)",
-       "published": "2026-11-23"
-      },
-      {
-       "url": "https://en.globes.co.il/en/article-1001551946",
+       "url": "https://en.globes.co.il/en/article-1001550121",
        "site": "en.globes.co.il",
-       "title": "Globes: Importers jump on low shekel exchange rate",
-       "published": "2026-08-11"
+       "title": "Shekel at 3-month weakest against US dollar",
+       "published": "2026-07-22"
       }
      ],
      "confidence": null,
-     "pillar": "イスラエル中銀の政策金利は3.25%で、11月に据え置き。米国株の動きや中銀のドル買い介入、国内政治が通貨を左右する。",
-     "next": "次回の金利決定や米国株の動きが焦点。日付は未確認。",
+     "pillar": "低インフレと利下げ観測が続く中、年金基金などのドル売り・シェケル買いの動きや中東情勢が影響する。",
+     "next": "イスラエル銀行の次回金利決定と、中東情勢や選挙に関する報道を確認する。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": 0.959,
      "big": 0.105
     },
@@ -1081,25 +1063,26 @@
      "big": 0.496
     },
     "USD": {
-     "found": false,
+     "found": true,
      "sources": [
       {
-       "url": "https://gvwire.com/2026/12/17/bank-of-japan-to-raise-rates-to-31-year-high-signal-more-hikes/",
-       "site": "gvwire.com",
-       "title": "Bank of Japan to raise rates to 31-year high, signal more hikes (Reuters via GV Wire)",
-       "published": "2026-12-17"
+       "url": "https://www.fxstreet.com/analysis/dollar-pinned-near-21-month-highs-on-bets-of-a-hawkish-fed-202612181207",
+       "site": "fxstreet.com",
+       "title": "Dollar pinned near 21-month highs on bets of a hawkish Fed",
+       "published": "2026-12-18"
       },
       {
-       "url": "https://www.staradvertiser.com/2026/12/16/breaking-news/dollar-tops-162-yen-hits-21-month-high-on-fed-rate-outlook/",
-       "site": "staradvertiser.com",
-       "title": "Dollar tops 162 yen, hits 21-month high on Fed rate outlook",
-       "published": "2026-12-16"
+       "url": "https://www.xtb.com/en/market-analysis/fed-raises-fears-with-dot-plot-warsh-plays-it-down-fomc-reaction",
+       "site": "xtb.com",
+       "title": "Fed raises fears with dot plot, Warsh plays it down - FOMC reaction",
+       "published": "2026-12-09"
       }
      ],
-     "confidence": null,
-     "pillar": "米国の政策金利は4.00〜4.25%。FRBは12月に利上げし、2027年も追加利上げを示唆しており、ドルを支えている。",
-     "next": "来年1月の利上げ観測がどう動くかが焦点。",
-     "note": "not_found",
+     "confidence": "medium",
+     "pillar": "FRBは12月9日に利上げを決めた。市場は来年も高金利が続くとみて、ドルは高値圏にある。",
+     "change": "12/18の記事では、11月の小売売上高が横ばいで、S&P総合PMIも51.3と3月以来の低さだった。これでドルの上昇の勢いが弱まったと伝えられた。",
+     "view": "推測：指標の弱さで高金利の見通しが一時的に揺らぎ、ドル買いが和らいだとみられる。",
+     "next": "米PCE物価指標の発表と、来年のFRBの利上げ見通しの変化を確認する。",
      "late": 1,
      "s": -0.455,
      "big": 0.048
@@ -1117,7 +1100,7 @@
     "JPY",
     "USD"
    ],
-   "complete": false
+   "complete": true
   }
  },
  "weeks": {
@@ -2118,7 +2101,7 @@
   "2026-12-18": {
    "from": "2026-12-11",
    "to": "2026-12-18",
-   "checked": "2026-12-19T23:05:56.615Z",
+   "checked": "2026-12-21T05:00:59.187Z",
    "market": {
     "found": true,
     "sources": [
@@ -3117,9 +3100,178 @@
      "s": -0.64,
      "rank": 43,
      "n": 50
+    },
+    "MAD": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.thestar.com.my/news/world/2026/12/16/morocco-keeps-benchmark-interest-rate-unchanged-at-225-pct",
+       "site": "thestar.com.my",
+       "title": "Morocco keeps benchmark interest rate unchanged at 2.25 pct",
+       "published": "2026-12-16"
+      }
+     ],
+     "confidence": "low",
+     "pillar": "政策金利は2.25%で、中銀は物価の安定を重視して据え置きを続ける。農業の回復で成長は底堅い見込み。",
+     "change": "12/15に中央銀行が政策金利を2.25%で据え置いた。ただし出典はこの決定とディルハムの下落との関係には触れていない。",
+     "view": "推測：金利が動かず、国内の材料も強くないため、ドルやユーロに対して弱含んだとみられる。",
+     "next": "2027年の次回の金融政策会合（日程は未確認）と物価統計を確認する。",
+     "s": -0.717,
+     "rank": 44,
+     "n": 50
+    },
+    "RUB": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://ru.themoscowtimes.com/2026/12/16/rubl-dostig-2-mesyachnyh-minimumov-protiv-povsemestno-rastushchego-dollara-a814451",
+       "site": "ru.themoscowtimes.com",
+       "title": "Rubl dostig 2 mesyachnyh minimumov protiv povsemestno rastushchego dollara",
+       "published": "2026-12-16"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "ロシア中銀が政策金利14%を据え置いて高金利を保つことと、原油などの輸出価格がルーブルを支える。",
+     "change": "12/16、ドル指数が2025年3月以来の高水準に上がり、原油安(ウラル原油は5カ月ぶりの安値)も重なって、ルーブルは2カ月ぶりの安値(1ドル83.80ルーブル付近)まで売られた。",
+     "view": "推測：ドル高と原油安で輸出の受け取りが減ったことが、他の通貨より大きく売られた理由とみられる。年末の税払いに向けた外貨売りが下支えになった。",
+     "next": "12/28の税支払い前の外貨売り、来年1月26-27日の米連邦準備制度の会合を注視。",
+     "s": -0.755,
+     "rank": 45,
+     "n": 50
+    },
+    "AUD": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.fxstreet.com/news/australian-dollar-goes-through-065-to-a-13-month-low-202612142218",
+       "site": "fxstreet.com",
+       "title": "Australian dollar goes through 0.65 to a 13 month low",
+       "published": "2026-12-14"
+      },
+      {
+       "url": "https://investinglive.com/news/australian-unemployment-falls-to-4-8-but-42-000-full-time-jobs-disappear/",
+       "site": "investinglive.com",
+       "title": "Australian unemployment falls to 4.8%, but 42,000 full-time jobs disappear",
+       "published": "2026-12-17"
+      },
+      {
+       "url": "https://www.babypips.com/news/headline-australia-november-jobs-beat-lifts-aud-but-rba-cut-bets-hold-2026-12-17",
+       "site": "babypips.com",
+       "title": "Australia November jobs beat lifts AUD but RBA cut bets hold",
+       "published": "2026-12-17"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "豪州中銀の政策金利4.85%(12/8に据え置き)と米国との金利差、中国の景気、資源の価格が主な動因。",
+     "change": "12/14、豪ドルは1豪ドル0.6450米ドル付近と2025年11月以来の安値をつけた。米ドル高と、米国の追加利上げ観測による金利差の縮小が重なった。12/17の雇用統計は失業率4.8%で予想(4.9%)を下回ったが、フルタイム雇用は減った。",
+     "view": "推測：米ドル高と米国の利上げ観測で、豪ドルの金利面の魅力が薄れたとみられる。中国の小売売上の弱さも響いた可能性がある。",
+     "next": "豪州の利下げ観測と、1月26-27日の米連邦準備制度の会合を注視。",
+     "s": -0.837,
+     "rank": 46,
+     "n": 50
+    },
+    "SEK": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.riksbank.se/en-gb/press-and-published/notices-and-press-releases/press-releases/2026/policy-rate-unchanged-at-2-per-cent/",
+       "site": "riksbank.se",
+       "title": "Policy rate unchanged at 2 per cent",
+       "published": "2026-12-16"
+      },
+      {
+       "url": "https://www.fxstreet.com/news/swedish-krona-riksbank-signals-later-rate-hike-nomura-202612161232",
+       "site": "fxstreet.com",
+       "title": "Swedish Krona: Riksbank signals later rate hike - Nomura",
+       "published": "2026-12-16"
+      }
+     ],
+     "confidence": "low",
+     "pillar": "スウェーデン中銀の政策金利2%と、米国との金利差、クローナ安への警戒、エネルギー価格が主な動因。",
+     "change": "12/16、スウェーデン中銀は政策金利を2%のまま据え置き、来年の利上げ時期を少し先送りする姿勢を示した。2月の利上げ織り込みは約17bpから約8bpに減った。ノムラは、クローナ安が続けば利上げが早まるとみる。",
+     "view": "推測：利上げ先送りで金利面の魅力が薄れ、米ドル高の流れにも押されてクローナが売られたとみられる。",
+     "next": "2027年2月の会合での利上げ観測と、3月の利上げ見通しを注視。",
+     "s": -0.841,
+     "rank": 47,
+     "n": 50
+    },
+    "ZAR": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.brecorder.com/news/40453534",
+       "site": "brecorder.com",
+       "title": "South African rand softens as focus turns to inflation data",
+       "published": "2026-12-14"
+      },
+      {
+       "url": "https://www.ewn.co.za/2026/11/19/reserve-bank-keeps-rates-on-hold-but-warns-its-a-pause-for-now",
+       "site": "ewn.co.za",
+       "title": "Reserve Bank keeps rates on hold, but warns it's 'a pause for now'",
+       "published": "2026-11-19"
+      }
+     ],
+     "confidence": "low",
+     "pillar": "南アフリカ準備銀行は11月に金利を据え置き、物価の高止まりが続くため利下げには慎重な姿勢を示した。",
+     "change": "12/14、ランドは1ドル17.47ランド付近へ小幅に売られた。投資家は11月の消費者物価(予想では前月より上昇し5.4%)の発表を前に、2027年の金利の道筋の手がかりを探っていた。",
+     "view": "推測：インフレ率の上振れ懸念と高い燃料価格が重なり、利下げ観測が遠のいたことがランド安の一因とみられる。実際の発表結果は確認できていない。",
+     "next": "来年の金融政策の方針と、インフレ率の動向を注視。",
+     "s": -1.034,
+     "rank": 48,
+     "n": 50
+    },
+    "GBP": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.fxstreet.com/news/three-weekly-falls-in-a-row-take-the-pound-from-131-to-128-202612182230",
+       "site": "fxstreet.com",
+       "title": "Three weekly falls in a row take the pound from 1.31 to 1.28",
+       "published": "2026-12-18"
+      },
+      {
+       "url": "https://live.euronext.com/en/financial-news/pound-track-third-weekly-fall-after-boe-holds-rates",
+       "site": "live.euronext.com",
+       "title": "Pound track third weekly fall after BoE holds rates",
+       "published": "2026-12-18"
+      }
+     ],
+     "confidence": "high",
+     "pillar": "英中銀の政策金利4%と、米連邦準備制度の利上げ観測による金利差、英国の物価と景気が主な動因。",
+     "change": "12/17、英中銀は政策金利4%を据え置いた。市場は利上げをおよそ8割織り込んでいたため失望が広がり、ポンドは約20カ月ぶりの安値(1ポンド1.271ドル付近)まで売られた。米利上げ観測によるドル高も重なった。",
+     "view": "推測：利上げ期待が外れて英国の金利面の魅力が落ち、ドル高の流れも加わって、他の通貨より大きく売られたとみられる。",
+     "next": "12/22の英GDP確報と12/23の米PCE物価、2027年初めの英利上げ観測を注視。",
+     "s": -1.057,
+     "rank": 49,
+     "n": 50
+    },
+    "KRW": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.mt.co.kr/en/economy/2026/12/15/2026121516572386546",
+       "site": "mt.co.kr",
+       "title": "mt.co.kr English economy article on the won, 2026-12-15",
+       "published": "2026-12-15"
+      },
+      {
+       "url": "https://www.koreatimes.co.kr/economy/20261126/bok-raises-key-rate-by-quarter-point-to-325-as-inflation-concerns-mount",
+       "site": "koreatimes.co.kr",
+       "title": "BOK raises key rate by quarter point to 3.25% as inflation concerns mount",
+       "published": "2026-11-26"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "韓国銀行は11月に政策金利を3.25%へ上げ、物価と為替への懸念から引き締めを続ける姿勢。外国人の株売りも響く。",
+     "change": "12/15、ウォンは1ドル1344.4ウォンまで売られ、11月下旬以来の安値となった。外国人がKOSPI株を8営業日連続で売り越し、ドルへの換金が増えた。米国で利上げ観測が強まりドル指数が106台に乗ったことも重なった。",
+     "view": "推測：外国人の株売りに伴うドル買いと米ドル高が重なり、他の通貨より大きく売られたとみられる。",
+     "next": "外国人の株売りが続くかどうと、韓国銀行の次の金融政策の会合を注視。",
+     "s": -1.242,
+     "rank": 50,
+     "n": 50
     }
    },
-   "complete": false
+   "complete": true
   }
  }
 }
