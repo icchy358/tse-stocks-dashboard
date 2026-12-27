@@ -2234,7 +2234,7 @@
    "complete": true
   },
   "2026-12-25": {
-   "checked": "2026-12-26T23:01:41.041Z",
+   "checked": "2026-12-27T22:55:49.508Z",
    "mix": false,
    "market": {
     "found": true,
@@ -2251,13 +2251,13 @@
    },
    "items": {
     "VND": {
-     "found": false,
+     "found": true,
      "sources": [
       {
-       "url": "https://vietnamnews.vn/economy/1800866/viet-nam-rates-likely-to-stay-high-until-early-2027.html",
-       "site": "vietnamnews.vn",
-       "title": "Viet Nam rates likely to stay high until early 2027",
-       "published": "2026-09-30"
+       "url": "https://e.vnexpress.net/news/business/markets/dollar-weakens-against-dong-5160091.html",
+       "site": "e.vnexpress.net",
+       "title": "Dollar weakens against dong",
+       "published": "2026-12-25"
       },
       {
        "url": "https://e.vnexpress.net/news/business/markets/vietnam-s-central-exchange-rate-hits-record-high-5157242.html",
@@ -2266,10 +2266,11 @@
        "published": "2026-12-16"
       }
      ],
-     "confidence": null,
-     "pillar": "ドンはベトナム国家銀行（中銀）が毎日決める基準相場で管理されている。再融資金利は2023年半ばから4.5%で、当面据え置きの見方が多い。米国の利上げ観測がドン安圧力になる。",
-     "next": "米国の12月利上げ観測（UOB予想）と年末の外貨需要が、ドン安圧力になるかを見る。",
-     "note": "not_found",
+     "confidence": "medium",
+     "pillar": "ベトナム国家銀行の基準レートと±5%の取引幅が為替を左右する。ドルの強弱や年末の輸入決済需要の影響も受けやすい。",
+     "change": "Vietcombankの売り値は12/25に26,080ドンで前日比0.27%安。12/24はドル指数が0.26%低下し106.07になった。",
+     "view": "推測：ドル指数の下落を受けてドンに買いが入り、年末の外貨供給も重なって12/25はドン高に振れたとみられる。",
+     "next": "年末の決済需要とドル指数の動き、年明けの基準レートの調整に注目。",
      "late": 1,
      "s": 0.319,
      "big": 0.202
@@ -2310,44 +2311,26 @@
       {
        "url": "https://www.mas.gov.sg/monetary-policy/mps-at-a-glance/mps-at-a-glance-14oct2026",
        "site": "mas.gov.sg",
-       "title": "WHAT DID MAS DECIDE? (MPS at a glance, 14 Oct 2026)",
+       "title": "MAS monetary policy statement at a glance, 14 Oct 2026",
        "published": "2026-10-14"
-      },
-      {
-       "url": "https://www.thestar.com.my/business/business-news/2026/12/23/won-leads-against-spore-dollar-in-global-basket",
-       "site": "thestar.com.my",
-       "title": "Won leads against S'pore dollar in global basket",
-       "published": "2026-12-23"
-      },
-      {
-       "url": "https://www.fxstreet.com/news/singapore-dollar-weakness-reflects-broad-us-dollar-strength-ocbc-202612141952",
-       "site": "fxstreet.com",
-       "title": "Singapore dollar weakness reflects broad US dollar strength - OCBC",
-       "published": "2026-12-14"
       }
      ],
      "confidence": null,
-     "pillar": "シンガポールの金融政策は為替（SGDの名目実効為替レート）で運営され、金融管理局（MAS）は輸入物価の抑制のため緩やかなSGD高を容認している。",
-     "next": "次回のMAS金融政策声明は2027年1月の予定で、以後は4・7・10月に発表される。",
+     "pillar": "MASは為替（シンガポールドルの実効レート）で金融政策を運営し、シンガポールドルは上昇基調を維持中。コアインフレは2%強。",
+     "next": "次の金融政策声明は1月に発表予定（日付は未確認）。米ドルの強弱も注目。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": -0.095,
      "big": 0.274
     },
     "RUB": {
-     "found": false,
+     "found": true,
      "sources": [
       {
-       "url": "https://ru.themoscowtimes.com/2026/12/22/rubl-utrom-prodolzhaet-rost-v-nadezhdah-na-sohranenie-nalogovoy-podderzhki-a814781",
-       "site": "ru.themoscowtimes.com",
-       "title": "Рубль утром продолжает рост в надеждах на сохранение налоговой поддержки",
-       "published": "2026-12-22"
-      },
-      {
-       "url": "https://www.interfax.ru/business/1138359",
-       "site": "interfax.ru",
-       "title": "Рубль на Мосбирже слегка дешевеет к юаню",
-       "published": "2026-12-23"
+       "url": "https://www.rbc.ru/quote/24/12/2026/6b2cfae6600e225fc940e7cf",
+       "site": "rbc.ru",
+       "title": "ЦБ оставил официальный курс доллара на 25 декабря выше ₽82",
+       "published": "2026-12-24"
       },
       {
        "url": "https://www.thestar.com.my/news/world/2026/12/19/russia039s-central-bank-holds-key-rate-at-14-pct",
@@ -2356,10 +2339,11 @@
        "published": "2026-12-19"
       }
      ],
-     "confidence": null,
-     "pillar": "ロシア中銀は12月18日に主要政策金利を14%で据え置き、インフレ加速を受けて利上げの可能性を示した。ルーブルは輸出企業の外貨売りと年末の税支払いに支えられやすい。",
-     "next": "12月28日の税支払い期限後のルーブル相場と、中銀の次回会合での利上げ判断を見る。",
-     "note": "not_found",
+     "confidence": "medium",
+     "pillar": "ロシア中央銀行は政策金利を14%で据え置き。輸出企業の税金支払い需要や原油価格がルーブルを左右する。",
+     "change": "12/24発表の公定レートは1ドル82.05ルーブル（12/23比で約0.29ルーブル安）。輸出企業の12/25・28の納税需要がルーブルを支えたとされる。",
+     "view": "推測：納税のための外貨売りが集中する時期と重なり、ドルに対してルーブル買いが進んだとみられる。",
+     "next": "12/28の納税ピークが過ぎた後のルーブルと、原油価格の動きに注目。",
      "late": 1,
      "s": 0.794,
      "big": 0.29
@@ -2427,7 +2411,7 @@
     "JPY",
     "USD"
    ],
-   "complete": false
+   "complete": true
   }
  },
  "weeks": {
@@ -4603,7 +4587,7 @@
   "2026-12-25": {
    "from": "2026-12-18",
    "to": "2026-12-25",
-   "checked": "2026-12-26T23:01:41.050Z",
+   "checked": "2026-12-27T22:55:49.508Z",
    "market": {
     "found": true,
     "sources": [
@@ -5747,9 +5731,32 @@
      "s": -0.976,
      "rank": 49,
      "n": 50
+    },
+    "NGN": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://nairametrics.com/2026/12/22/naira-weakens-to-n1399-50-sheds-1-27-in-december/",
+       "site": "nairametrics.com",
+       "title": "Naira weakens to N1,399.50, sheds 1.27% in December",
+       "published": "2026-12-22"
+      },
+      {
+       "url": "https://gazettengr.com/cbn-retains-benchmark-interest-rate-at-23/",
+       "site": "gazettengr.com",
+       "title": "CBN retains benchmark interest rate at 23%",
+       "published": "2026-11-24"
+      }
+     ],
+     "confidence": null,
+     "pillar": "CBNは政策金利を23%で据え置き。インフレは2026年10月に14.06%へ下がった。外貨の需給も為替を左右する。",
+     "next": "年末の外貨需給と、次回のCBN金融政策委員会の決定に注目。",
+     "s": -1.448,
+     "rank": 50,
+     "n": 50
     }
    },
-   "complete": false
+   "complete": true
   }
  }
 }
