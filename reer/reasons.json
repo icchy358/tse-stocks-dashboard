@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-28",
  "by": "Claude（定期実行）",
  "days": {
   "2026-12-15": {
@@ -2412,6 +2412,107 @@
     "USD"
    ],
    "complete": true
+  },
+  "2026-12-28": {
+   "checked": "2026-12-29T22:55:15.185Z",
+   "mix": false,
+   "market": {
+    "found": true,
+    "sources": [
+     {
+      "url": "https://journalarta.com/en/2026/12/27/dollar-heads-for-a-7-9-annual-gain-on-fed-rate-outlook-as-yuan-rises-after-trade-truce/",
+      "site": "journalarta.com",
+      "title": "Dollar heads for a 7.9% annual gain on Fed rate outlook as yuan rises after trade truce",
+      "published": "2026-12-27"
+     }
+    ],
+    "confidence": "low",
+    "summary": "12/24の取引では米連邦準備制度(Fed)の利上げ観測が強まり、ドル指数は2026年に約7.9%上昇する見通しとなった。12/23には米中が貿易協定の期限を6カ月延長し、人民元が上昇。ドル円は161.85付近。12/28の具体的な材料は確認できず、確度は低い。ドルは買われ、ユーロは年間で大きく下落する見通しとなった。"
+   },
+   "items": {
+    "KWD": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://pravasinewsdaily.com/2026/12/12/kuwait-central-bank-raises-discount-rate/",
+       "site": "pravasinewsdaily.com",
+       "title": "Kuwait Central Bank Raises Discount Rate",
+       "published": "2026-12-12"
+      }
+     ],
+     "confidence": null,
+     "pillar": "クウェート中央銀行は12月10日に政策金利(ディスカウントレート)を0.5%引き上げ、4%とした。ディナールの競争力と物価抑制を理由に挙げた。",
+     "note": "not_found",
+     "late": 1,
+     "s": 0.443,
+     "big": 0.077
+    },
+    "VND": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://www.fxstreet.com/news/vietnam-supportive-stance-as-inflation-risks-recede-dbs-202607071949",
+       "site": "fxstreet.com",
+       "title": "Vietnam: Supportive stance as inflation risks recede – DBS",
+       "published": "2026-07-07"
+      }
+     ],
+     "confidence": null,
+     "pillar": "ベトナム国家銀行の基準金利は4.50%で据え置き。物価上昇は落ち着きつつあり、成長は強いとみられる。",
+     "note": "not_found",
+     "late": 1,
+     "s": 0.311,
+     "big": 0.214
+    },
+    "JPY": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://www.mufgresearch.com/fx/jpy-weekly-21-december-2026/",
+       "site": "mufgresearch.com",
+       "title": "JPY Weekly - 21 December 2026",
+       "published": "2026-12-21"
+      }
+     ],
+     "confidence": null,
+     "pillar": "日銀は12月18日に利上げを決めた。日米の金融政策の方向の違いが円を押し下げる要因として残っている。",
+     "note": "not_found",
+     "late": 1,
+     "s": -0.13,
+     "big": 0.609
+    },
+    "USD": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://investmentnews.com/equities/latest-pce-data-show-inflation-still-elevated-as-2026-draws-to-a-close/269592",
+       "site": "investmentnews.com",
+       "title": "Latest PCE data show inflation still 'far above target' as 2026 draws to a close",
+       "published": "2026-12-23"
+      },
+      {
+       "url": "https://journalarta.com/en/2026/12/27/dollar-heads-for-a-7-9-annual-gain-on-fed-rate-outlook-as-yuan-rises-after-trade-truce/",
+       "site": "journalarta.com",
+       "title": "Dollar heads for a 7.9% annual gain on Fed rate outlook as yuan rises after trade truce",
+       "published": "2026-12-27"
+      }
+     ],
+     "confidence": null,
+     "pillar": "米連邦準備制度(Fed)は2026年に2回利上げし、政策金利は4.25〜4.5%。物価の高止まりから、さらなる利上げ観測がドルを支えている。",
+     "next": "1月のFOMCでの利上げ観測（市場では85%程度）の動向を注視。",
+     "note": "not_found",
+     "late": 1,
+     "s": 0.131,
+     "big": 0.524
+    }
+   },
+   "want": [
+    "KWD",
+    "VND",
+    "JPY",
+    "USD"
+   ],
+   "complete": false
   }
  },
  "weeks": {
