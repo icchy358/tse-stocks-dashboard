@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "by": "Claude（定期実行）",
  "days": {
   "2026-12-15": {
@@ -2809,7 +2809,7 @@
    "complete": true
   },
   "2026-12-30": {
-   "checked": "2026-12-31T22:55:47.735Z",
+   "checked": "2027-01-01T22:56:02.475Z",
    "mix": false,
    "market": {
     "found": true,
@@ -2832,25 +2832,26 @@
    },
    "items": {
     "THB": {
-     "found": false,
+     "found": true,
      "sources": [
       {
-       "url": "https://www.nationthailand.com/business/economy/40074979",
-       "site": "nationthailand.com",
-       "title": "Thailand holds rate at 1.00% in unanimous vote to aid economic recovery",
-       "published": "2026-12-23"
+       "url": "https://www.bot.or.th/content/dam/bot/fmd/fx-market-report/fx2026/20261230%20THB%20Weekly.pdf",
+       "site": "bot.or.th",
+       "title": "Bank of Thailand weekly THB FX market report (30 Dec 2026)",
+       "published": "2026-12-30"
       },
       {
-       "url": "https://www.pattayamail.com/latestnews/news/thai-baht-forecast-at-33-80-34-20-against-us-dollar-for-december-28-30-576280",
-       "site": "pattayamail.com",
-       "title": "Thai baht forecast at 33.80-34.20 against US dollar for December 28-30",
-       "published": null
+       "url": "https://www.businesstoday.com.my/2026/12/23/thailand-holds-interest-rates-at-1-amid-improving-economic-momentum/",
+       "site": "businesstoday.com.my",
+       "title": "Thailand holds interest rates at 1% amid improving economic momentum",
+       "published": "2026-12-23"
       }
      ],
-     "confidence": null,
-     "pillar": "タイ中銀は政策金利を1.00%に据え置いている。米国との金利差と、外国投資家の資金の出入りがバーツ相場の主な材料。",
-     "next": "次の金融政策会合の日程は未確認。米国の利上げ観測の行方を見る。",
-     "note": "not_found",
+     "confidence": "medium",
+     "pillar": "タイ中銀は政策金利を1.00%で据え置き（12/23）。米国との金利差が広がっていることが論点になっている。",
+     "change": "12/30、タイ中銀の週次報告では、年末の薄い取引の中でバーツは1ドル33.935バーツ付近で横ばい。週後半の弱さの後、外国人投資家の持ち高調整で持ち直した。",
+     "view": "推測：米中の貿易摩擦への懸念で週後半に弱含んだ後、外国人の持ち高調整で戻ったことが、他通貨より大きく動いた背景か。",
+     "next": "米国との金利差が続くなか、次のタイ中銀の会合（日付は未確認）と外国人の資金の動きを見る。",
      "late": 1,
      "s": 0.518,
      "big": 0.073
@@ -2886,31 +2887,26 @@
      "big": 0.141
     },
     "CNY": {
-     "found": false,
+     "found": true,
      "sources": [
       {
-       "url": "https://www.tmgm.com/en/analysis/market-insight/dollar-yuan-rally-together",
-       "site": "tmgm.com",
-       "title": "US Dollar's Gain Exceeds 8% This Year as Chinese Yuan Joins Rally Beyond 6.68",
-       "published": "2026-12-25"
+       "url": "https://www.thestandard.com.hk/finance/article/352651/Chinas-yuan-guidance-fix-breaches-key-threshold-for-first-time-since-2022",
+       "site": "thestandard.com.hk",
+       "title": "China's yuan guidance fix breaches key threshold for first time since 2022",
+       "published": "2026-12-30"
       },
       {
-       "url": "https://www.businesstoday.com.my/2026/12/21/china-keeps-lending-rates-unchanged-in-december/",
-       "site": "businesstoday.com.my",
-       "title": "China keeps benchmark lending rate unchanged in December",
+       "url": "https://thestandard.com.hk/finance/article/351928/China-holds-lending-benchmarks-in-December-for-19th-successive-month",
+       "site": "thestandard.com.hk",
+       "title": "China holds lending benchmarks in December for 19th successive month",
        "published": "2026-12-21"
-      },
-      {
-       "url": "https://tradingeconomics.com/china/currency/news/577457",
-       "site": "tradingeconomics.com",
-       "title": "Offshore Yuan Slips as PBOC Sets Weak Fixing",
-       "published": null
       }
      ],
-     "confidence": null,
-     "pillar": "人民銀行は貸出金利を19か月据え置いている。11月には元高を抑えるため外貨預金の準備率を上げた。貿易黒字と輸出企業の元買いが元を支えている。",
-     "next": "次の貸出金利の発表日は未確認。米国の金融政策と元の動きを見る。",
-     "note": "not_found",
+     "confidence": "medium",
+     "pillar": "政策金利は据え置きが続き、景気の弱さを受けて今後の緩和余地をめぐる見方が出ている。",
+     "change": "12/30に人民銀行の基準値が1ドル6.6998となり、2022年7月以来初めて6.7より強い水準になった。市場予想の6.6802より弱く、元高を抑える姿勢がうかがえる。",
+     "view": "推測：基準値を市場予想より弱く出して元高を抑えつつ、通貨バスケットでは元が強く、元だけが目立って動いた可能性がある。",
+     "next": "旧正月前後に政策金利や預金準備率の引き下げがあるかが焦点。",
      "late": 1,
      "s": 0.266,
      "big": 0.157
@@ -2919,23 +2915,23 @@
      "found": false,
      "sources": [
       {
+       "url": "https://geo.tv/latest/695876-rupee-gains-14-against-dollar-in-2026-as-currency-extends-winning-streak",
+       "site": "geo.tv",
+       "title": "Pakistan's rupee strengthens over 1.4% as reserves improve, dollar premium narrows",
+       "published": "2026-12-21"
+      },
+      {
        "url": "https://en.dailypakistan.com.pk/14-Dec-2026/state-bank-of-pakistan-holds-policy-rate-unchanged-at-12pc-in-last-mpc-of-2026",
        "site": "en.dailypakistan.com.pk",
        "title": "State Bank of Pakistan holds policy rate unchanged at 12pc in last MPC of 2026",
        "published": "2026-12-14"
-      },
-      {
-       "url": "https://www.sbp.org.pk/assets/documents/press-release/PR-14-December-2026.pdf",
-       "site": "sbp.org.pk",
-       "title": "PR 14 December 2026",
-       "published": "2026-12-14"
       }
      ],
      "confidence": null,
-     "pillar": "パキスタン中銀（SBP）は政策金利を12%に据え置いている。物価への懸念と中東情勢の不透明さが理由。",
-     "next": "次の金融政策会合の日程は未確認。インフレ指標の動きを見る。",
+     "pillar": "政策金利は12%で据え置き。外貨準備の改善と市場のドル不足解消がルピーを支えている。",
+     "next": "次回の金融政策会合の日程は出典で確認できず、国内の物価と外貨流入の動きが焦点。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": -0.319,
      "big": 0.177
     },
@@ -2943,17 +2939,23 @@
      "found": false,
      "sources": [
       {
-       "url": "https://www.bursa.ro/the-national-bank-of-romania-raises-its-inflation-forecast-for-december-to-74-procente-attributing-it-to-energy-and-a-weaker-leu-06070160",
-       "site": "bursa.ro",
-       "title": "The National Bank of Romania raises its inflation forecast for December to 7.4%, attributing it to energy and a weaker leu",
-       "published": "2026-11-17"
+       "url": "https://adevarul.ro/economie/curs-valutar-bnr-30-decembrie-2026-leul-pierde-2582788.html",
+       "site": "adevarul.ro",
+       "title": "Curs valutar BNR 30 decembrie 2026: leul pierde",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://agerpres.ro/english/2026/11/12/bnr-keeps-monetary-policy-rate-at-6-50pct-per-annum--1612814",
+       "site": "agerpres.ro",
+       "title": "BNR keeps monetary policy rate at 6.50% per annum",
+       "published": "2026-11-12"
       }
      ],
      "confidence": null,
-     "pillar": "ルーマニア中銀は政策金利を6.50%に据え置いている。物価は高止まりし、政治の混乱がレイ相場の重しになっている。",
-     "next": "次の金融政策会合は2027年1月19日の予定。",
+     "pillar": "政策金利は6.50%で据え置き。物価上昇率は10月に6.94%まで上がり、ユーロ高によるレイ安も物価の押し上げ要因とされる。",
+     "next": "次回の金融政策会合は1月19日で、物価の推移とユーロ相場の動きが焦点。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": -0.261,
      "big": 0.19
     },
@@ -2963,32 +2965,51 @@
       {
        "url": "https://www.norges-bank.no/en/news-events/news/Press-releases/2026/2026-12-17-rate/",
        "site": "norges-bank.no",
-       "title": "Norges Bank press release on policy rate decision (December 2026)",
+       "title": "Norges Bank press release on the policy rate decision, 17 December 2026",
        "published": "2026-12-17"
+      },
+      {
+       "url": "https://www.norges-bank.no/en/news-events/news/Press-releases/2026/2026-12-30-fx/",
+       "site": "norges-bank.no",
+       "title": "Norges Bank press release on FX transactions for January 2027",
+       "published": "2026-12-30"
       }
      ],
      "confidence": null,
-     "pillar": "ノルウェー中銀は政策金利を4.5%で据え置いたが、利上げの可能性に言及しており、金利面で通貨を支える見方がある。",
-     "next": "1/21のノルウェー中銀の次回金融政策会合で、利上げの有無と先行きの示し方を確かめる。",
+     "pillar": "政策金利は4.5%で据え置き。原油価格の動きと、クローネ安が利上げにつながるかが注目されている。",
+     "next": "次回の金融政策決定は1月21日で、原油価格とクローネ相場の動きが焦点。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": -0.567,
      "big": 0.218
     },
     "CLP": {
-     "found": false,
+     "found": true,
      "sources": [
       {
-       "url": "https://www.bcentral.cl/contenido/-/detalle/comunicado-rpm-diciembre-2026",
+       "url": "https://www.riotimesonline.com/chile-peso-dollar-ipsa-year-end-close-2026/",
+       "site": "riotimesonline.com",
+       "title": "Chile peso dollar IPSA year-end close 2026",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://www.xtb.com/cl/analisis-y-noticias/analisis-de-mercado/dolar-hoy-en-chile-alcanza-maximos-de-dos-semanas-por-expectativas-de-alza-de-tasas-de-la-fed",
+       "site": "xtb.com",
+       "title": "Dólar hoy en Chile alcanza máximos de dos semanas por expectativas de alza de tasas de la Fed",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://www.bcentral.cl/web/banco-central/content/-/detalle/prensa/comunicados-rpm/comunicado-rpm-diciembre-2026",
        "site": "bcentral.cl",
-       "title": "Banco Central de Chile - Comunicado RPM diciembre 2026",
+       "title": "Comunicado RPM diciembre 2026",
        "published": "2026-12-15"
       }
      ],
-     "confidence": null,
-     "pillar": "チリ中銀は12月に政策金利を0.25%引き上げ4.75%とし、金利の高さが通貨を支える面がある。",
-     "next": "次回の中銀会合の日程と、年末の資金の動きを確かめる。",
-     "note": "not_found",
+     "confidence": "medium",
+     "pillar": "チリ中銀は政策金利を4.75%に引き上げた（12/15）。物価が目標を上回り、米国の利上げ観測もペソの重しになっている。",
+     "change": "12/30、世界的にドルが強まり、1月の米利上げ観測（約85%）を背景に、ドル/ペソは約1,026ペソまで上昇した。チリの失業率の発表も同日に予定されていた。",
+     "view": "推測：米利上げ観測で新興国通貨全体が売られる中、チリは物価と景気の弱さが重なり、ペソが他通貨より大きく下げた可能性がある。",
+     "next": "1月25〜26日のチリ中銀会合と、米連邦準備制度の次の政策判断が焦点。",
      "late": 1,
      "s": -0.758,
      "big": 0.222
@@ -2997,40 +3018,47 @@
      "found": false,
      "sources": [
       {
-       "url": "https://www.mas.gov.sg/news/monetary-policy-statements/2026/mas-monetary-policy-statement-14oct26",
-       "site": "mas.gov.sg",
-       "title": "MAS Monetary Policy Statement 14 October 2026",
-       "published": "2026-10-14"
+       "url": "https://www.investingcube.com/forex/usd-sgd-forecast-pair-breaks-1-3000-as-dollar-rally-tests-mas/",
+       "site": "investingcube.com",
+       "title": "USD/SGD forecast: pair breaks 1.3000 as dollar rally tests MAS",
+       "published": "2026-12-16"
       }
      ],
      "confidence": null,
-     "pillar": "シンガポールは金利でなく為替の上下幅で政策を動かし、物価見通しに応じて通貨の上昇ペースを調整する。",
-     "next": "次回のシンガポール金融管理局の政策会合の日程と、米ドルの全般的な強さを確かめる。",
+     "pillar": "MASは為替の上昇ペースを調整して金融を引き締める方式で、物価の動きが通貨の方向を左右する。",
+     "next": "1月の金融政策会合（日付は未確認）は据え置きとの予想があり、ドルの動きが焦点。",
      "note": "not_found",
-     "late": 1,
+     "late": 2,
      "s": 0.109,
      "big": 0.234
     },
     "JPY": {
-     "found": false,
+     "found": true,
      "sources": [
       {
-       "url": "https://www.nationthailand.com/business/economy/40075170",
-       "site": "nationthailand.com",
-       "title": "Yen nears 163 per dollar as markets weigh intervention risk",
-       "published": "2026-12-28"
+       "url": "https://leprivatebanker.com/2026/12/30/yen-jumps-as-much-as-0-4-to-162-05-per-dollar-in-thin-year-end-trade-stoking-intervention-talk/",
+       "site": "leprivatebanker.com",
+       "title": "Yen Jumps as Much as 0.4% to 162.05 Per Dollar in Thin Year-End Trade, Stoking Intervention Talk",
+       "published": "2026-12-30"
       },
       {
-       "url": "https://economy.ac/news/2026/12/202612300974",
-       "site": "economy.ac",
-       "title": "Bank of Japan raises rate to 1.5% (economy.ac)",
+       "url": "https://www.fxstreet.com/news/japanese-yen-holds-losses-around-16280-amid-high-intervention-risks-202612291026",
+       "site": "fxstreet.com",
+       "title": "Japanese Yen holds losses around 162.80 amid high intervention risks",
+       "published": "2026-12-29"
+      },
+      {
+       "url": "https://www.babypips.com/news/headline-boj-hiked-150-ueda-mum-future-tightening-2026-12-18",
+       "site": "babypips.com",
+       "title": "BOJ Hiked to 1.50% as Expected, But Ueda Stays Mum on Further Tightening",
        "published": "2026-12-18"
       }
      ],
-     "confidence": null,
-     "pillar": "日銀は12月に政策金利を1.5%へ引き上げ、円安を抑える狙いも背景とされる。政府は為替介入を辞さない構えを示している。",
-     "next": "次回の日銀会合の日程と、政府による為替介入の動きを確かめる。",
-     "note": "not_found",
+     "confidence": "medium",
+     "pillar": "日銀は2026年に3回利上げし政策金利1.50%。それでも日本と米国の金利差が円売り圧力になっている。",
+     "change": "12/30、年末の薄商いで円が一時0.4%高の1ドル162.05円まで買われ、その後一部を戻した。日本の介入観測も出たが、当局の確認はない。",
+     "view": "推測：年末の薄商いで円買い戻しが出たうえ、162円台で介入への警戒が強まり、円だけ動きが大きくなった可能性。",
+     "next": "次の日銀会合の日程と、165円付近での日本の為替介入の有無を見る。",
      "late": 1,
      "s": 0.25,
      "big": 0.359
@@ -3069,6 +3097,278 @@
     "NOK",
     "CLP",
     "SGD",
+    "JPY",
+    "USD"
+   ],
+   "complete": true
+  },
+  "2026-12-31": {
+   "checked": "2027-01-01T22:56:02.473Z",
+   "mix": false,
+   "market": {
+    "found": true,
+    "sources": [
+     {
+      "url": "https://businessday.co.za/markets/2026-12-30-dollar-near-22-month-high-before-fed-minutes",
+      "site": "businessday.co.za",
+      "title": "Dollar near 22-month high before Fed minutes",
+      "published": "2026-12-30"
+     },
+     {
+      "url": "https://www.businesstoday.com.my/2026/12/30/greenback-set-for-nearly-9-annual-gain-yen-firms-in-thin-trade/",
+      "site": "businesstoday.com.my",
+      "title": "Greenback set for nearly 9% annual gain, yen firms in thin trade",
+      "published": "2026-12-30"
+     }
+    ],
+    "confidence": "medium",
+    "summary": "12/30: 米連邦準備制度(Fed)の12月会合(12/8-9)の議事要旨を前に、ドルは約22か月ぶりの高値付近で推移。Fedは利上げして政策金利を4.00〜4.25%にし、1月の利上げ観測は8割超。円は1ドル162円台の安値圏で、日銀の姿勢も注目された。米国の利上げ観測とリスク回避でドル買いが続き、ユーロ、豪ドル、NZドルは売られた。"
+   },
+   "items": {
+    "PKR": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://en.dailypakistan.com.pk/14-Dec-2026/state-bank-of-pakistan-holds-policy-rate-unchanged-at-12pc-in-last-mpc-of-2026",
+       "site": "en.dailypakistan.com.pk",
+       "title": "State Bank of Pakistan holds policy rate unchanged at 12pc in last MPC of 2026",
+       "published": "2026-12-14"
+      },
+      {
+       "url": "https://geo.tv/latest/695876-rupee-gains-14-against-dollar-in-2026-as-currency-extends-winning-streak",
+       "site": "geo.tv",
+       "title": "Rupee gains 1.4% against dollar in 2026 as currency extends winning streak",
+       "published": "2026-12-21"
+      },
+      {
+       "url": "https://www.dawn.com/news/2054677/rupee-gains-14pc-vs-us-dollar-in-2026",
+       "site": "dawn.com",
+       "title": "Rupee gains 14pc vs US dollar in 2026",
+       "published": "2026-12-30"
+      }
+     ],
+     "confidence": null,
+     "pillar": "政策金利は12%で据え置き。IMFの支援金や外貨準備の積み増しがルピーの安定を支えている。",
+     "next": "次の政策金利会合と外貨準備の動きを注視（日付は出典で未確認）。",
+     "note": "not_found",
+     "late": 1,
+     "s": 0.596,
+     "big": 0.024
+    },
+    "VND": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://e.vnexpress.net/news/business/markets/dollar-rises-against-dong-5161776.html",
+       "site": "e.vnexpress.net",
+       "title": "Dollar rises against dong",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://english.vov.vn/en/economy/central-bank-prioritises-interest-rate-stability-targeted-lending-in-2027-post1800523.vov",
+       "site": "english.vov.vn",
+       "title": "Central bank prioritises interest-rate stability, targeted lending in 2027",
+       "published": null
+      }
+     ],
+     "confidence": null,
+     "pillar": "ベトナム国家銀行が基準相場を管理し、金利の安定を重視。ドンは米ドル全体の強さの影響も受ける。",
+     "next": "ベトナム国家銀行の2027年の金利・融資方針と、米FRBの次回会合を注視。",
+     "note": "not_found",
+     "late": 1,
+     "s": 0.453,
+     "big": 0.065
+    },
+    "KZT": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://kz.kursiv.media/en/2026-12-04/engk-nknk-kazakhstans-central-bank-holds-base-rate-steady/",
+       "site": "kz.kursiv.media",
+       "title": "Kazakhstan's central bank holds base rate steady",
+       "published": "2026-12-04"
+      },
+      {
+       "url": "https://astanatimes.com/2026/12/what-lies-ahead-for-tenge-in-2027-national-banks-outlook/",
+       "site": "astanatimes.com",
+       "title": "What Lies Ahead for Tenge in 2027? National Bank's Outlook",
+       "published": "2026-12-04"
+      }
+     ],
+     "confidence": null,
+     "pillar": "基準金利は15.75%で据え置き。輸出品の高値が続く見通しで、テンゲは2026年初から約10%強くなった（12月初め時点）。",
+     "next": "次の基準金利会合と、年明けの為替・国家基金の売買動向を注視（日付は未確認）。",
+     "note": "not_found",
+     "late": 1,
+     "s": -1.019,
+     "big": 0.089
+    },
+    "COP": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://riotimesonline.com/colombian-peso-falls-1-5-percent-final-session-dec-30-2026",
+       "site": "riotimesonline.com",
+       "title": "Colombian peso falls 1.5 percent in final session, Dec 30 2026",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://www.bbvaresearch.com/en/publicaciones/colombia-banrep-increased-the-rate-by-25bp-to-125-in-december/",
+       "site": "bbvaresearch.com",
+       "title": "Colombia: Banrep increased the rate by 25bp to 12.5% in December",
+       "published": "2026-12-18"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "中央銀行は12月に政策金利を12.5%へ引き上げ。インフレは6%台と高く、原油など商品価格と米ドルの強さの影響を受けやすい。",
+     "change": "12/30: 原油が2%超下落（米国の在庫増）し、ドル指数も約22か月ぶりの高値付近で、ペソは約1.5%安の1ドル3,470ペソ台に。年末の決算調整やヘッジの動きも売りの背景と指摘された。",
+     "view": "推測：原油安とドル高に年末の資金調整が重なり、ペソが他通貨より大きく売られたとみられる。",
+     "next": "1月の中央銀行の政策決定と、原油価格の動きを注視。",
+     "s": -1.359,
+     "big": 0.097
+    },
+    "PLN": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://www.xtb.com/pl/analizy-rynkowe/wiadomosci-rynkowe/komentarz-walutowy-zloty-wsrod-najslabszych-walut-2026-r-co-czeka-nas-w-2027-r-28-12-2026",
+       "site": "xtb.com",
+       "title": "Komentarz walutowy: złoty wśród najsłabszych walut 2026 r. Co czeka nas w 2027 r.",
+       "published": "2026-12-28"
+      }
+     ],
+     "confidence": null,
+     "pillar": "ユーロとドルの関係、原油価格、米国の利上げ観測に影響されやすい。国内要因の影響は小さいとの見方。",
+     "next": "1月の米FRB会合、4月のフランス大統領選、秋のポーランド議会選挙を注視。",
+     "note": "not_found",
+     "late": 1,
+     "s": -0.454,
+     "big": 0.145
+    },
+    "RUB": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.vedomosti.ru/finance/news/2026/12/30/1425291-kurs-na-prazdniki",
+       "site": "vedomosti.ru",
+       "title": "Банк России поднял курс доллара на праздники до 83 рублей",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://www.thestar.com.my/news/world/2026/12/19/russia039s-central-bank-holds-key-rate-at-14-pct",
+       "site": "thestar.com.my",
+       "title": "Russia's central bank holds key rate at 14 pct",
+       "published": "2026-12-19"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "中銀の政策金利は14%で据え置きが続いている。年末の公式レートは休暇前に引き上げられた。",
+     "change": "12/30、ロシア中銀は大みそか（12/31）の公式ドル・レートを83ルーブルに設定し、前日より0.92ルーブル高くした。休暇前の動きとして報じられた。",
+     "view": "推測：年末休暇で市場の取引が薄く、公式レートの引き上げが目立った可能性。他通貨より大きく動いた理由は断定できない。",
+     "next": "次の金利会合の日付は今回の資料では確認できず、年明けの公式レートの動きを見る。",
+     "s": -1.083,
+     "big": 0.165
+    },
+    "EGP": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://english.ahram.org.eg/News/586140.aspx",
+       "site": "english.ahram.org.eg",
+       "title": "CBE keeps key interest rates unchanged at final 2026 meeting",
+       "published": "2026-12-17"
+      },
+      {
+       "url": "https://www.bankygate.com/en/204591",
+       "site": "bankygate.com",
+       "title": "Dollar stable against Egyptian pound at close of trading (27 Dec 2026)",
+       "published": "2026-12-27"
+      }
+     ],
+     "confidence": null,
+     "pillar": "中銀は政策金利を20%に据え置き、物価高を抑えるため引き締めを続けている。",
+     "next": "12月の物価統計と、2027年初めの中銀の金利会合を見る。",
+     "note": "not_found",
+     "late": 1,
+     "s": 0.788,
+     "big": 0.185
+    },
+    "KRW": {
+     "found": false,
+     "sources": [
+      {
+       "url": "https://view.asiae.co.kr/en/article/2026112606101084549",
+       "site": "view.asiae.co.kr",
+       "title": "Next Year's Growth Forecast Jumps to 4.1% BOK Raises Base Rate to 3.25%",
+       "published": "2026-11-26"
+      }
+     ],
+     "confidence": null,
+     "pillar": "韓国銀行は政策金利を3.25%に上げた（11/26）。米国との金利差は0.75%ポイントに縮んだ。",
+     "next": "次の利上げは2027年2月ごろとの見方が多い（記事による）。",
+     "note": "not_found",
+     "late": 1,
+     "s": 0.645,
+     "big": 0.202
+    },
+    "JPY": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://businessday.co.za/markets/2026-12-30-dollar-near-22-month-high-before-fed-minutes",
+       "site": "businessday.co.za",
+       "title": "Dollar near 22-month high before Fed minutes",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://www.businesstoday.com.my/2026/12/18/breaking-bank-of-japan-raises-interest-rates-to-31-year-high/",
+       "site": "businesstoday.com.my",
+       "title": "Breaking: Bank of Japan raises interest rates to 31-year high",
+       "published": "2026-12-18"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "日銀は政策金利を1.5%に上げた（12/18）。米国の4.00〜4.25%との金利差が円安の主因とされる。",
+     "change": "12/30、ドルは約22か月ぶりの高値近くで、円は0.3%高の1ドル162.33円。米FRBの議事要旨の公表を前に、米利上げ観測が強いことが背景とされた。",
+     "view": "推測：年末の薄い取引の中で、ドル高が一服して円が小幅に戻った可能性。他通貨より円の動きが小さい理由は断定できない。",
+     "next": "1月の米FRB会合（利上げ観測が強い）と、円安に対する政府の介入の有無を見る。",
+     "s": 0.259,
+     "big": 0.339
+    },
+    "USD": {
+     "found": true,
+     "sources": [
+      {
+       "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm?release=20261230",
+       "site": "federalreserve.gov",
+       "title": "Minutes of the Federal Open Market Committee (December 8-9, 2026)",
+       "published": "2026-12-30"
+      },
+      {
+       "url": "https://businessday.co.za/markets/2026-12-30-dollar-near-22-month-high-before-fed-minutes",
+       "site": "businessday.co.za",
+       "title": "Dollar near 22-month high before Fed minutes",
+       "published": "2026-12-30"
+      }
+     ],
+     "confidence": "medium",
+     "pillar": "米FRBは政策金利を4.00〜4.25%に上げた（12/9）。インフレが高止まりし、追加利上げが適切との見方が大勢。",
+     "change": "12/30、FRBが12月会合の議事要旨を公表し、ほぼ全員が追加利上げは適切とみたと示された。ドル指数は22か月ぶりの高値近くで、年間では約9%高の見込みとされた。",
+     "view": "推測：FRBの追加利上げへの前向きさがドルを支えたが、年末の薄い取引で大きな動きにはならなかった可能性。",
+     "next": "1月26〜27日のFRB会合で利上げがあるかが焦点。",
+     "s": 0.191,
+     "big": 0.391
+    }
+   },
+   "want": [
+    "PKR",
+    "VND",
+    "KZT",
+    "COP",
+    "PLN",
+    "RUB",
+    "EGP",
+    "KRW",
     "JPY",
     "USD"
    ],
